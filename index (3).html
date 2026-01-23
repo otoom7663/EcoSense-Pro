@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#10b981">
+<link rel="manifest" href="./manifest.json">
+<title>Ecosense Pro</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}:root{--a:#10b981;--a2:#059669;--al:#d1fae5;--r:#ef4444;--bg:#fff;--bg2:#f8fafc;--c:#fff;--t:#0f172a;--t2:#475569;--t3:#94a3b8;--b:#e2e8f0;--safe-top:44px;--safe-bottom:34px}body.dark{--bg:#0f172a;--bg2:#1e293b;--c:#1e293b;--t:#f8fafc;--t2:#cbd5e1;--t3:#64748b;--b:#334155;--al:#064e3b}body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--t);min-height:100vh}body.rtl{direction:rtl}body.rtl .in{padding:12px 40px 12px 12px}body.rtl .in-ic{left:auto;right:12px}body.rtl .in-btn{right:auto;left:8px}.header{position:fixed;top:0;left:0;right:0;z-index:100;background:var(--bg);border-bottom:1px solid var(--b);padding:8px 12px;padding-top:calc(8px + var(--safe-top))}.header-inner{max-width:440px;margin:0 auto;display:flex;justify-content:space-between;align-items:center}.header-right{display:flex;align-items:center;gap:4px;flex-shrink:0}.logo{display:flex;align-items:center;gap:5px;font-size:14px;font-weight:700;white-space:nowrap}.logo-dot{width:22px;height:22px;background:var(--a);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:11px}.h-btn{width:26px;height:26px;border-radius:6px;border:1px solid var(--b);background:var(--bg);color:var(--t2);font-size:12px;cursor:pointer;margin:0}.nav{position:fixed;bottom:0;left:0;right:0;z-index:100;background:var(--bg);padding:8px 12px;padding-bottom:calc(16px + var(--safe-bottom));border-top:1px solid var(--b)}.nav-inner{max-width:420px;margin:0 auto;display:flex;justify-content:space-around}.nav-btn{background:none;border:none;color:var(--t3);cursor:pointer;padding:8px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:12px;font-size:9px;font-weight:600}.nav-btn .i{font-size:20px}.nav-btn.on{background:var(--a);color:#fff}.app{padding-top:calc(52px + var(--safe-top));padding-bottom:calc(70px + var(--safe-bottom));padding-left:0;padding-right:0}.tab{display:none}.tab.on{display:block}.box{max-width:440px;margin:0 auto;padding:16px}.sec{font-size:12px;font-weight:600;color:var(--t2);margin:20px 0 10px;display:flex;justify-content:space-between}.sec:first-child{margin-top:0}.sec-btn{font-size:11px;color:var(--a);background:none;border:none;cursor:pointer}.card{background:var(--c);border:1px solid var(--b);border-radius:14px;padding:16px;margin-bottom:12px}.score{text-align:center;padding:24px;background:linear-gradient(135deg,var(--a),var(--a2));border:none;color:#fff;border-radius:16px}.score-v{font-size:56px;font-weight:700}.score-s{font-size:13px;opacity:0.9;margin-top:4px}.score-bar{height:5px;background:rgba(255,255,255,0.3);border-radius:3px;margin-top:16px}.score-fill{height:100%;background:#fff;border-radius:3px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stat{text-align:center;padding:12px 6px;background:var(--bg2);border-radius:12px}.stat-v{font-size:18px;font-weight:700;color:var(--a)}.stat-l{font-size:10px;color:var(--t3);margin-top:2px}.fr-row{display:flex;gap:10px;overflow-x:auto;padding:4px 0}.fr{flex:0 0 60px;text-align:center}.fr-av{width:50px;height:50px;border-radius:50%;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 4px;border:2px solid var(--b)}.fr-av.on{border-color:var(--a)}.fr-n{font-size:10px;color:var(--t2)}.fr-add{width:50px;height:50px;border-radius:50%;background:var(--al);display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--a);cursor:pointer;margin:0 auto 4px}.ach-row{display:flex;gap:10px;overflow-x:auto;padding:4px 0}.ach{flex:0 0 70px;text-align:center;padding:12px 6px;background:var(--bg2);border-radius:12px;opacity:0.4}.ach.ok{opacity:1;background:linear-gradient(135deg,#fef3c7,#fde68a);border:2px solid #fbbf24}.ach-i{font-size:24px}.ach-n{font-size:9px;color:var(--t2);margin-top:4px}.mis{display:flex;align-items:center;gap:12px;padding:14px;background:var(--bg2);border-radius:12px;margin-bottom:8px}.mis.done{background:var(--al)}.mis-i{width:38px;height:38px;background:var(--a);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff}.mis-c{flex:1}.mis-t{font-size:13px;font-weight:600}.mis-d{font-size:11px;color:var(--t3)}.mis-bar{height:3px;background:var(--b);border-radius:2px;margin-top:6px}.mis-fill{height:100%;background:var(--a)}.mis-b{font-size:11px;font-weight:600;color:var(--a)}.in-box{position:relative;margin-bottom:12px}.in{width:100%;padding:12px 12px 12px 40px;background:var(--bg2);border:1px solid var(--b);border-radius:10px;font-size:13px;color:var(--t)}.in:focus{outline:none;border-color:var(--a)}.in-ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:16px}.in-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:var(--a);border:none;color:#fff;padding:6px 10px;border-radius:8px;font-size:11px;cursor:pointer}.comp-a{padding:16px 0}.comp{width:180px;height:180px;margin:0 auto;border-radius:50%;background:var(--bg2);border:3px solid var(--b);position:relative}.comp-l{position:absolute;font-size:12px;font-weight:700;color:var(--t3)}.comp-l.n{top:10px;left:50%;transform:translateX(-50%);color:var(--a)}.comp-l.e{right:10px;top:50%;transform:translateY(-50%)}.comp-l.s{bottom:10px;left:50%;transform:translateX(-50%)}.comp-l.w{left:10px;top:50%;transform:translateY(-50%)}.arrow{position:absolute;top:50%;left:50%;width:4px;height:65px;margin-left:-2px;margin-top:-65px;transform-origin:bottom center}.arrow::before{content:'';position:absolute;top:0;left:-6px;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:20px solid var(--r)}.arrow::after{content:'';position:absolute;bottom:-18px;left:-4px;border-left:6px solid transparent;border-right:6px solid transparent;border-top:18px solid var(--t3)}.comp-dot{position:absolute;top:50%;left:50%;width:10px;height:10px;background:var(--t);border-radius:50%;transform:translate(-50%,-50%)}.db-a{text-align:center;padding:12px 0}.db-v{font-size:48px;font-weight:700}.db-u{font-size:16px;color:var(--t3)}.db-tag{display:inline-block;margin-top:6px;padding:4px 12px;border-radius:16px;font-size:11px;font-weight:600}.db-tag.safe{background:#d1fae5;color:#059669}.db-tag.mod{background:#fef3c7;color:#d97706}.db-tag.loud{background:#ffedd5;color:#ea580c}.db-tag.danger{background:#fee2e2;color:#dc2626}.snd{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px;background:var(--bg2);border-radius:10px;margin:8px 0}.freq{display:flex;justify-content:center;gap:3px;height:32px;align-items:flex-end;margin:12px 0}.freq-b{width:4px;background:var(--a);border-radius:2px}.start{width:100px;height:100px;border-radius:50%;border:none;background:var(--a);color:#fff;cursor:pointer;margin:12px auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 6px 20px rgba(16,185,129,0.3)}.start.rec{background:var(--r);animation:pulse 1.5s infinite}@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}.start-i{font-size:28px}.start-t{font-size:11px;font-weight:600}.mode{display:flex;gap:8px;margin:12px 0}.mode-b{flex:1;padding:10px;background:var(--bg2);border:2px solid transparent;border-radius:10px;text-align:center;cursor:pointer;font-size:11px;font-weight:600;color:var(--t2)}.mode-b.on{border-color:var(--a);background:var(--al);color:var(--a2)}.tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.tag{padding:6px 10px;background:var(--bg2);border-radius:16px;font-size:11px;color:var(--t2);cursor:pointer;border:1px solid transparent}.tag.on{background:var(--al);color:var(--a);border-color:var(--a)}.notes{width:100%;padding:10px;background:var(--bg2);border:1px solid var(--b);border-radius:10px;font-size:12px;color:var(--t);resize:none;height:60px}.meths{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.meth{aspect-ratio:1;text-align:center;padding:12px 6px;background:var(--bg2);border-radius:10px;border:2px solid var(--b);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center}.meth.av{opacity:1}.meth:not(.av){opacity:0.5}.meth.on{border-color:var(--a);background:var(--al)}.meth-i{font-size:20px}.meth-n{font-size:10px;font-weight:600;color:var(--t2);margin-top:2px}.ch-card{background:var(--c);border:1px solid var(--b);border-radius:14px;padding:14px;margin-bottom:12px}.ch-t{font-size:13px;font-weight:600;margin-bottom:10px}.ch-box{height:140px}.hm{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;margin:10px 0}.hm-c{aspect-ratio:1;border-radius:3px;background:var(--bg2)}.hm-c.l1{background:#d1fae5}.hm-c.l2{background:#6ee7b7}.hm-c.l3{background:#10b981}.hm-c.l4{background:#059669}.hm-c.l5{background:#047857}.hm-l{display:flex;justify-content:space-between;font-size:9px;color:var(--t3)}.ins{background:var(--al);border-radius:12px;padding:14px;display:flex;gap:10px}.ins-t{font-size:12px;color:var(--t2)}.map-c{height:220px;border-radius:12px;overflow:hidden;margin-bottom:12px;border:1px solid var(--b);background:#e5e7eb;position:relative;z-index:1}#map{height:100%;width:100%}.com-card{background:linear-gradient(135deg,#8b5cf6,#ec4899);border-radius:14px;padding:16px;color:#fff;margin-bottom:12px}.com-t{font-size:14px;font-weight:700}.com-d{font-size:11px;opacity:0.9;margin:4px 0 12px}.com-s{display:flex;gap:16px}.com-st{text-align:center}.com-v{font-size:18px;font-weight:700}.com-l{font-size:9px;opacity:0.8}.loc{display:flex;align-items:center;gap:10px;padding:12px;background:var(--bg2);border-radius:10px;margin-bottom:8px;cursor:pointer}.loc-i{width:36px;height:36px;background:var(--a);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff}.loc-in{flex:1}.loc-n{font-size:13px;font-weight:600}.loc-m{font-size:10px;color:var(--t3)}.loc-db{font-size:14px;font-weight:700;color:var(--a)}.lb{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--b)}.lb-r{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;background:var(--bg2)}.lb-r.g{background:#fbbf24;color:#fff}.lb-r.s{background:#94a3b8;color:#fff}.lb-r.b{background:#f97316;color:#fff}.lb-in{flex:1}.lb-n{font-size:12px;font-weight:600}.lb-st{font-size:10px;color:var(--t3)}.lb-sc{font-size:13px;font-weight:700;color:var(--a)}.prof{text-align:center;padding:20px;background:var(--a);border-radius:16px;color:#fff;margin-bottom:12px;cursor:pointer}.av{width:70px;height:70px;background:#fff;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:32px}.prof-n{font-size:18px;font-weight:700}.prof-u{font-size:12px;opacity:0.8}.prof-b{display:flex;gap:6px;justify-content:center;margin-top:10px}.badge-wrap{display:flex;flex-direction:column;align-items:center;gap:2px}.badge{background:rgba(255,255,255,0.2);padding:4px 10px;border-radius:16px;font-size:10px;font-weight:600}.badge-prog{font-size:9px;opacity:0.7}.prof-s{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:16px}.ps{text-align:center}.ps-v{font-size:18px;font-weight:700}.ps-l{font-size:9px;opacity:0.8}.set{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--b);cursor:pointer}.set-l{display:flex;align-items:center;gap:10px}.set-i{font-size:18px}.set-t{font-size:13px}.tog{width:44px;height:26px;background:var(--b);border-radius:13px;position:relative}.tog.on{background:var(--a)}.tog::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;background:#fff;border-radius:50%;transition:left 0.2s}.tog.on::after{left:21px}.rec{background:var(--bg2);border-radius:10px;padding:12px;margin-bottom:8px}.rec-top{display:flex;justify-content:space-between}.rec-loc{font-size:13px;font-weight:600}.rec-time{font-size:10px;color:var(--t3)}.rec-db{padding:4px 10px;border-radius:6px;font-size:12px;font-weight:700;color:#fff}.rec-bot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid var(--b)}.rec-dir{font-size:11px;color:var(--t3)}.rec-del{background:none;border:none;color:var(--r);font-size:14px;cursor:pointer}.modal{position:fixed;inset:0;background:rgba(0,0,0,0.5);display:none;align-items:center;justify-content:center;z-index:10000;padding:16px}.modal.show{display:flex}.modal-box{background:var(--c);border-radius:16px;padding:20px;max-width:340px;width:100%;max-height:80vh;overflow-y:auto}.modal-t{font-size:16px;font-weight:700;text-align:center;margin-bottom:16px}.btn{width:100%;padding:12px;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer}.btn-a{background:var(--a);color:#fff}.btn-o{background:transparent;border:1px solid var(--b);color:var(--t);margin-top:8px}.toast{position:fixed;top:70px;left:16px;right:16px;max-width:380px;margin:0 auto;background:var(--c);border:1px solid var(--b);padding:12px;border-radius:12px;display:none;align-items:center;gap:10px;box-shadow:0 8px 30px rgba(0,0,0,0.12);z-index:300}.toast.show{display:flex}.empty{text-align:center;padding:30px;color:var(--t3)}.code-box{background:var(--bg2);border-radius:12px;padding:16px;text-align:center;margin-bottom:16px}.code-v{font-size:24px;font-weight:700;letter-spacing:4px;color:var(--a);margin-top:4px}.code-c{margin-top:8px;font-size:11px;color:var(--a);cursor:pointer}.av-pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;justify-content:center}.av-o{width:44px;height:44px;border-radius:50%;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;border:2px solid transparent}.av-o.sel{border-color:var(--a);background:var(--al)}.lang-g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}.lang-b{padding:12px;border:2px solid var(--b);background:var(--bg);border-radius:10px;font-size:13px;cursor:pointer;color:var(--t)}.lang-b.on{border-color:var(--a);background:var(--al)}.fr-card{display:flex;align-items:center;gap:10px;padding:10px;background:var(--bg2);border-radius:10px;margin-bottom:8px}.fr-card-av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;border:2px solid var(--a)}.fr-card-in{flex:1}.fr-card-n{font-size:12px;font-weight:600}.fr-card-s{font-size:10px;color:var(--t3)}.fr-rm{background:none;border:none;color:var(--r);font-size:16px;cursor:pointer}.req-card{background:var(--al);border-radius:10px;padding:12px;margin-bottom:8px;border:1px solid var(--a)}.req-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}.req-av{width:40px;height:40px;border-radius:50%;background:var(--c);display:flex;align-items:center;justify-content:center;font-size:18px;border:2px solid var(--a)}.req-info{flex:1}.req-name{font-size:13px;font-weight:600}.req-meta{font-size:10px;color:var(--t3)}.req-btns{display:flex;gap:8px}.req-btns .btn{flex:1;padding:8px;font-size:11px}.pend-badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;color:#f97316;background:rgba(249,115,22,0.1);padding:3px 8px;border-radius:12px}.pend-dot{width:6px;height:6px;background:#f97316;border-radius:50%;animation:blink 1.5s infinite}@keyframes blink{0%,100%{opacity:1}50%{opacity:0.4}}.notif-dot{position:absolute;top:2px;right:2px;width:8px;height:8px;background:var(--r);border-radius:50%;display:none}.notif-dot.show{display:block}.h-btn{position:relative}.xp-bar{background:var(--bg2);border-radius:12px;padding:14px;margin-bottom:12px}.xp-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.xp-lvl{font-size:13px;font-weight:700;color:var(--a)}.xp-next{font-size:11px;color:var(--t3)}.xp-track{height:8px;background:var(--b);border-radius:4px;overflow:hidden}.xp-fill{height:100%;background:linear-gradient(90deg,var(--a),var(--a2));border-radius:4px;transition:width 0.3s}.xp-info{display:flex;justify-content:space-between;margin-top:6px;font-size:10px;color:var(--t3)}
+.noise-alert{position:fixed;top:0;left:0;right:0;padding:12px 16px;padding-top:calc(12px + var(--safe-top));z-index:9999;display:none;align-items:center;justify-content:center;gap:10px;font-weight:700;font-size:14px;animation:alertPulse 0.5s ease-in-out infinite}
+.noise-alert.warning{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;display:flex}
+.noise-alert.danger{background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;display:flex}
+.noise-alert .alert-icon{font-size:20px}
+.noise-alert .alert-text{flex:1}
+.noise-alert .alert-db{font-size:18px;font-weight:800}
+.noise-alert .alert-close{background:rgba(255,255,255,0.2);border:none;color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:16px}
+@keyframes alertPulse{0%,100%{opacity:1}50%{opacity:0.8}}
+.screen-flash{position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:0;transition:opacity 0.1s}
+.screen-flash.warning{background:rgba(245,158,11,0.3);opacity:1}
+.screen-flash.danger{background:rgba(239,68,68,0.4);opacity:1}
+.calib-step{text-align:center}
+.calib-icon{font-size:48px;margin-bottom:8px}
+.calib-meter{display:flex;align-items:baseline;justify-content:center;gap:4px;margin:16px 0}
+.calib-db{font-size:48px;font-weight:700;color:var(--a)}
+.calib-progress{height:6px;background:var(--b);border-radius:3px;margin:12px 0;overflow:hidden}
+.calib-bar{height:100%;width:0%;background:var(--a);border-radius:3px;transition:width 0.3s}
+.calib-input-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.calib-input{width:70px;padding:8px;border:1px solid var(--b);border-radius:8px;font-size:14px;text-align:center;background:var(--bg2);color:var(--t)}
+.calib-result-row{display:flex;justify-content:space-between;font-size:12px;padding:4px 0}
+.calib-result-row span:last-child{font-weight:600;color:var(--a)}
+.calib-badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;padding:3px 8px;border-radius:10px;background:var(--al);color:var(--a)}
+.health-tips{display:flex;flex-direction:column;gap:10px}
+.health-tip{background:var(--bg2);border-radius:12px;padding:14px;border-left:4px solid var(--a)}
+.health-tip.warning{border-left-color:#f59e0b;background:linear-gradient(135deg,rgba(245,158,11,0.1),var(--bg2))}
+.health-tip.danger{border-left-color:#ef4444;background:linear-gradient(135deg,rgba(239,68,68,0.1),var(--bg2))}
+.health-tip.good{border-left-color:#10b981;background:linear-gradient(135deg,rgba(16,185,129,0.1),var(--bg2))}
+.health-tip-header{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.health-tip-icon{font-size:20px}
+.health-tip-title{font-size:13px;font-weight:700;color:var(--t)}
+.health-tip-text{font-size:12px;color:var(--t2);line-height:1.5}
+.health-tip-fact{display:flex;align-items:center;gap:8px;background:var(--c);border:1px solid var(--b);border-radius:10px;padding:12px;margin-top:8px}
+.health-tip-fact-icon{font-size:24px}
+.health-tip-fact-text{font-size:11px;color:var(--t2)}
+.health-tip-fact-text strong{color:var(--t);font-size:12px}
+.map-toggle{display:flex;gap:8px;margin-bottom:10px}
+.map-tog-btn{flex:1;padding:10px;border:2px solid var(--b);background:var(--bg2);border-radius:10px;font-size:12px;font-weight:600;color:var(--t2);cursor:pointer;transition:all 0.2s}
+.map-tog-btn.on{border-color:var(--a);background:var(--al);color:var(--a)}
+.map-c{position:relative}
+.map-legend{position:absolute;bottom:10px;left:10px;background:var(--c);border-radius:8px;padding:10px;z-index:500;box-shadow:0 2px 8px rgba(0,0,0,0.15);border:1px solid var(--b)}
+.legend-title{font-size:10px;font-weight:700;margin-bottom:6px;color:var(--t)}
+.legend-scale{width:120px}
+.legend-bar{height:10px;border-radius:4px;background:linear-gradient(90deg,#10b981,#84cc16,#eab308,#f97316,#ef4444)}
+.legend-labels{display:flex;justify-content:space-between;font-size:8px;color:var(--t3);margin-top:2px}
+.sound-lib{display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto}
+.sample-card{background:var(--bg2);border-radius:12px;padding:12px;display:flex;align-items:center;gap:12px}
+.sample-icon{width:44px;height:44px;border-radius:10px;background:var(--a);display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff}
+.sample-info{flex:1;min-width:0}
+.sample-name{font-size:13px;font-weight:600;color:var(--t);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sample-meta{font-size:10px;color:var(--t3);margin-top:2px}
+.sample-db{font-size:14px;font-weight:700;color:var(--a);margin-right:8px}
+.sample-play{width:36px;height:36px;border-radius:50%;background:var(--a);border:none;color:#fff;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.sample-play.playing{background:var(--r)}
+.sample-del{width:32px;height:32px;border-radius:50%;background:transparent;border:1px solid var(--b);color:var(--t3);font-size:12px;cursor:pointer}
+.sample-count{background:var(--a);color:#fff;font-size:10px;padding:2px 8px;border-radius:10px;margin-left:8px}
+.sample-empty{text-align:center;padding:20px;color:var(--t3);font-size:12px}
+.sample-waveform{height:24px;display:flex;align-items:center;gap:1px;margin-top:6px}
+.sample-wave-bar{width:3px;background:var(--a);border-radius:1px;opacity:0.5}
+.sample-wave-bar.active{opacity:1}
+.rec-audio-toggle{margin:12px 0}
+.rec-audio-label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--t2);cursor:pointer}
+.rec-audio-label input{display:none}
+.rec-audio-box{width:18px;height:18px;border:2px solid var(--b);border-radius:4px;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+.rec-audio-label input:checked+.rec-audio-box{background:var(--a);border-color:var(--a)}
+.rec-audio-label input:checked+.rec-audio-box::after{content:'✓';color:#fff;font-size:12px;font-weight:700}
+.exposure-card{background:var(--bg2);border-radius:12px;padding:14px}
+.exp-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.exp-date{font-size:13px;font-weight:700;color:var(--t)}
+.exp-total{font-size:12px;color:var(--a);font-weight:600}
+.exp-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.exp-label{font-size:10px;color:var(--t2);width:95px;display:flex;align-items:center;gap:4px}
+.exp-dot{width:8px;height:8px;border-radius:50%}
+.exp-dot.safe{background:#10b981}
+.exp-dot.mod{background:#f59e0b}
+.exp-dot.loud{background:#f97316}
+.exp-dot.danger{background:#ef4444}
+.exp-bar-wrap{flex:1;height:8px;background:var(--b);border-radius:4px;overflow:hidden}
+.exp-bar{height:100%;border-radius:4px;transition:width 0.3s}
+.exp-bar.safe{background:linear-gradient(90deg,#10b981,#34d399)}
+.exp-bar.mod{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+.exp-bar.loud{background:linear-gradient(90deg,#f97316,#fb923c)}
+.exp-bar.danger{background:linear-gradient(90deg,#ef4444,#f87171)}
+.exp-time{font-size:11px;font-weight:600;color:var(--t);width:35px;text-align:right}
+.exp-warning{background:linear-gradient(135deg,rgba(239,68,68,0.15),rgba(249,115,22,0.1));border:1px solid rgba(239,68,68,0.3);border-radius:8px;padding:10px;margin-top:10px;display:flex;align-items:center;gap:8px}
+.exp-warn-icon{font-size:16px}
+.exp-warn-text{font-size:11px;color:#ef4444;font-weight:500}
+.exp-limits{display:flex;gap:12px;margin-top:10px;padding-top:10px;border-top:1px solid var(--b)}
+.exp-limit-item{flex:1;font-size:10px;color:var(--t3);display:flex;justify-content:space-between}
+.exp-limit-item span:last-child{font-weight:600;color:var(--t2)}
+.offline-bar{position:fixed;top:0;left:0;right:0;padding:10px 16px;padding-top:calc(10px + var(--safe-top));background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;display:none;align-items:center;gap:10px;font-size:12px;font-weight:500;z-index:9997}
+.offline-bar.show{display:flex}
+.offline-icon{font-size:16px}
+.offline-text{flex:1}
+.offline-queue{background:rgba(255,255,255,0.2);padding:2px 8px;border-radius:10px;font-size:10px}
+.online-status{display:flex;align-items:center;gap:2px;font-size:8px;padding:2px 5px;border-radius:5px;background:var(--bg2)}
+.online-dot{width:5px;height:5px;border-radius:50%;background:#10b981}
+.online-dot.offline{background:#ef4444;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
+.settings-btn{width:100%;display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--bg2);border:none;border-radius:12px;cursor:pointer;margin:12px 0}
+.settings-btn-icon{font-size:20px}
+.settings-btn-text{flex:1;text-align:left;font-size:14px;font-weight:600;color:var(--t)}
+.settings-btn-arrow{font-size:18px;color:var(--t3)}
+.settings-header{display:flex;align-items:center;gap:10px;padding:16px 20px;background:var(--a);color:#fff;font-size:16px;font-weight:700}
+.settings-header span:first-child{font-size:20px}
+.settings-header span:nth-child(2){flex:1}
+.settings-close{background:rgba(255,255,255,0.2);border:none;color:#fff;width:30px;height:30px;border-radius:50%;font-size:18px;cursor:pointer}
+.settings-content{padding:8px 16px 16px;max-height:60vh;overflow-y:auto}
+.settings-section{font-size:11px;font-weight:700;color:var(--a);text-transform:uppercase;letter-spacing:0.5px;padding:12px 0 6px;margin-top:4px}
+.home-tabs{display:flex;gap:6px;margin-bottom:14px;background:var(--bg2);padding:4px;border-radius:12px}
+.home-tab{flex:1;padding:10px 8px;border:none;background:transparent;border-radius:10px;font-size:11px;font-weight:600;color:var(--t3);cursor:pointer;transition:all 0.2s}
+.home-tab.on{background:var(--a);color:#fff;box-shadow:0 2px 8px rgba(16,185,129,0.3)}
+.home-content{animation:fadeIn 0.2s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<script>
+// Detect and set safe areas for any device (phone/tablet)
+(function(){
+  var root = document.documentElement;
+  
+  // Function to detect safe areas
+  function detectSafeAreas() {
+    var topSafe = 0;
+    var bottomSafe = 0;
+    
+    // Try to get from Capacitor if available
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.StatusBar) {
+      // Capacitor StatusBar plugin
+      topSafe = 24; // Default Android status bar
+    }
+    
+    // Check if Android
+    var isAndroid = /android/i.test(navigator.userAgent);
+    var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    
+    if (isAndroid) {
+      // Get actual status bar height from screen
+      topSafe = Math.round(screen.height - window.innerHeight) > 100 ? 48 : 
+                Math.round((screen.height - window.innerHeight) / 2);
+      if (topSafe < 24) topSafe = 24;
+      if (topSafe > 60) topSafe = 48;
+      
+      // Navigation bar at bottom
+      bottomSafe = 24;
+      
+      // Check for gesture navigation (smaller nav bar)
+      if (window.innerHeight > screen.height * 0.9) {
+        bottomSafe = 16;
+      }
+    } else if (isIOS) {
+      // iOS uses CSS env() which we keep as fallback
+      topSafe = 44;
+      bottomSafe = 34;
+    } else {
+      // Desktop/browser - use minimum safe padding
+      topSafe = 32;
+      bottomSafe = 32;
+    }
+    
+    // Apply to CSS variables
+    root.style.setProperty('--safe-top', topSafe + 'px');
+    root.style.setProperty('--safe-bottom', bottomSafe + 'px');
+    
+    console.log('Safe areas set:', topSafe, bottomSafe);
+  }
+  
+  // Detect on load and resize
+  detectSafeAreas();
+  window.addEventListener('resize', detectSafeAreas);
+  window.addEventListener('orientationchange', function() {
+    setTimeout(detectSafeAreas, 100);
+  });
+})();
+</script>
+<div class="screen-flash" id="screenFlash"></div>
+<div class="noise-alert" id="noiseAlert"><span class="alert-icon">⚠️</span><span class="alert-text">High Noise Level!</span><span class="alert-db" id="alertDb">85 dB</span><button class="alert-close" onclick="dismissAlert()">×</button></div>
+<div class="offline-bar" id="offlineBar"><span class="offline-icon">📴</span><span class="offline-text">You're offline - data will sync when connected</span><span class="offline-queue" id="offlineQueue"></span></div>
+<div class="header"><div class="header-inner"><div class="logo"><div class="logo-dot">🍃</div><span data-t="appName">Ecosense Pro</span></div><div class="header-right"><div class="online-status" id="onlineStatus"><div class="online-dot" id="onlineDot"></div><span id="onlineText">Online</span></div><button class="h-btn" onclick="openLang()">🌐</button><button class="h-btn" id="themeBtn" onclick="toggleDark()">🌙</button><button class="h-btn" onclick="openFriend()" id="frBtn">👥<span class="notif-dot" id="reqDot"></span></button><button class="h-btn" onclick="logout()" title="Logout">🚪</button></div></div></div>
+<div class="toast" id="toast"><span id="toastI"></span><span id="toastT"></span></div>
+<div class="modal show" id="authM"><div class="modal-box"><div class="modal-t">🍃 Ecosense Pro</div><div id="authLogin"><p style="text-align:center;font-size:13px;color:var(--t2);margin-bottom:16px">Login to your account</p><div class="in-box"><span class="in-ic">📧</span><input class="in" id="loginEmail" type="email" placeholder="Email"></div><div class="in-box"><span class="in-ic">🔒</span><input class="in" id="loginPass" type="password" placeholder="Password"></div><button class="btn btn-a" onclick="doLogin()">Login</button><button class="btn btn-o" onclick="showSignup()">Create Account</button><p id="authErr" style="text-align:center;font-size:11px;color:var(--r);margin-top:10px"></p></div><div id="authSignup" style="display:none"><p style="text-align:center;font-size:13px;color:var(--t2);margin-bottom:16px">Create your account</p><div class="in-box"><span class="in-ic">👤</span><input class="in" id="signName" placeholder="Your name"></div><div class="in-box"><span class="in-ic">@</span><input class="in" id="signUser" placeholder="Username"></div><div class="in-box"><span class="in-ic">📧</span><input class="in" id="signEmail" type="email" placeholder="Email"></div><div class="in-box"><span class="in-ic">🔒</span><input class="in" id="signPass" type="password" placeholder="Password (min 6 chars)"></div><div style="font-size:12px;color:var(--t2);margin-bottom:8px;text-align:center">Choose avatar</div><div class="av-pick" id="signAv"></div><button class="btn btn-a" onclick="doSignup()">Create Account</button><button class="btn btn-o" onclick="showLogin()">Back to Login</button><p id="signErr" style="text-align:center;font-size:11px;color:var(--r);margin-top:10px"></p></div></div></div>
+
+<div class="modal" id="langM"><div class="modal-box"><div class="modal-t">🌐 <span data-t="chooseLanguage">Choose Language</span></div><div class="lang-g" id="langG"></div><button class="btn btn-a" onclick="closeLang()" data-t="done">Done</button></div></div>
+<div class="modal" id="exportM"><div class="modal-box"><div class="modal-t">📤 <span data-t="exportData">Export Data</span></div><p style="font-size:12px;color:var(--t2);text-align:center;margin-bottom:16px"></p><button class="btn btn-a" onclick="expPDF()" style="margin-bottom:8px">📊 <span data-t="exportPdf">Export PDF Report</span></button><button class="btn btn-a" onclick="expCSV()" style="background:#6366f1">📋 <span data-t="exportCsv">Export CSV Data</span></button><button class="btn btn-o" onclick="closeExport()" data-t="cancel">Cancel</button></div></div>
+<div class="modal" id="settingsM"><div class="modal-box" style="max-width:400px;padding:0">
+<div class="settings-header"><span>⚙️</span><span data-t="settings">Settings</span><button class="settings-close" onclick="closeSettings()">×</button></div>
+<div class="settings-content">
+<div class="settings-section" data-t="alerts">Alerts</div>
+<div class="set" onclick="toggleAlerts()"><div class="set-l"><span class="set-i">🔔</span><span class="set-t" data-t="noiseAlerts">Noise Alerts</span></div><div class="tog" id="alertT"></div></div>
+<div class="set" onclick="toggleVibrate()"><div class="set-l"><span class="set-i">📳</span><span class="set-t" data-t="vibrateAlert">Vibrate on Alert</span></div><div class="tog" id="vibT"></div></div>
+<div class="settings-section" data-t="calibration">Calibration</div>
+<div class="set" onclick="openCalib()"><div class="set-l"><span class="set-i">🎯</span><span class="set-t" data-t="calibrateMic">Calibrate Microphone</span></div><span class="calib-badge" id="calibBadge" style="display:none">✓ <span data-t="calibrated">Calibrated</span></span><span>›</span></div>
+<div class="settings-section" data-t="appearance">Appearance</div>
+<div class="set" onclick="toggleDark()"><div class="set-l"><span class="set-i">🌙</span><span class="set-t" data-t="darkMode">Dark Mode</span></div><div class="tog" id="dkT"></div></div>
+<div class="set" onclick="openLang()"><div class="set-l"><span class="set-i">🌐</span><span class="set-t" data-t="language">Language</span></div><span>›</span></div>
+<div class="settings-section" data-t="data">Data</div>
+<div class="set" onclick="openExport()"><div class="set-l"><span class="set-i">📤</span><span class="set-t" data-t="exportData">Export Data</span></div><span>›</span></div>
+<div class="set" onclick="clrAll()"><div class="set-l"><span class="set-i">🗑️</span><span class="set-t" data-t="clearData">Clear All Data</span></div><span>›</span></div>
+<div class="settings-section" data-t="about">About</div>
+<div class="set"><div class="set-l"><span class="set-i">📱</span><span class="set-t" data-t="appVersion">App Version</span></div><span style="color:var(--t3);font-size:12px">1.0.0</span></div>
+</div>
+</div></div>
+<div class="modal" id="offlineM"><div class="modal-box" style="max-width:340px;text-align:center">
+<div style="font-size:64px;margin-bottom:10px">📴</div>
+<div class="modal-t" style="justify-content:center" data-t="offlineMode">Offline Mode Activated</div>
+<p style="font-size:13px;color:var(--t2);margin:12px 0" data-t="offlineMsg">You're currently offline. The app will continue to work, but some features may be limited.</p>
+<div style="background:var(--bg2);border-radius:10px;padding:12px;margin:12px 0;text-align:left">
+<div style="font-size:11px;margin-bottom:8px;font-weight:600;color:var(--t)">✅ <span data-t="availableOffline">Available Offline</span>:</div>
+<div style="font-size:11px;color:var(--t2);line-height:1.6" id="offlineAvail">• Record noise samples<br>• View your recordings<br>• See analytics & charts<br>• Export data</div>
+</div>
+<div style="background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);border-radius:10px;padding:12px;margin:12px 0;text-align:left">
+<div style="font-size:11px;margin-bottom:8px;font-weight:600;color:#f59e0b">⚠️ <span data-t="limitedOffline">Limited Offline</span>:</div>
+<div style="font-size:11px;color:var(--t2);line-height:1.6" id="offlineLimited">• Cloud sync paused<br>• Leaderboards won't update<br>• Friend features limited</div>
+</div>
+<p style="font-size:11px;color:var(--t3);margin:12px 0">💡 <span data-t="connectInternet">For the best experience, connect to the internet.</span></p>
+<button class="btn btn-a" onclick="closeOfflineModal()" data-t="gotIt">Got it!</button>
+</div></div>
+<div class="modal" id="calibM"><div class="modal-box" style="max-width:380px">
+<div class="modal-t">🎯 <span data-t="calibrateMic">Microphone Calibration</span></div>
+<div id="calibStep1" class="calib-step">
+<div class="calib-icon">🔇</div>
+<h3 style="margin:10px 0;font-size:14px" data-t="quietPlace">Step 1: Find a Quiet Place</h3>
+<p style="font-size:12px;color:var(--t2);margin-bottom:16px" data-t="quietPlaceDesc">Go to the quietest room available. Close windows and doors.</p>
+<button class="btn btn-a" onclick="calibStep(2)">→</button>
+</div>
+<div id="calibStep2" class="calib-step" style="display:none">
+<div class="calib-icon">🎤</div>
+<h3 style="margin:10px 0;font-size:14px" data-t="measureAmbient">Step 2: Measure Ambient Noise</h3>
+<p style="font-size:12px;color:var(--t2);margin-bottom:12px" data-t="keepStill">Keep phone still...</p>
+<div class="calib-meter"><div class="calib-db" id="calibDb">--</div><div style="font-size:11px;color:var(--t3)">dB</div></div>
+<div class="calib-progress"><div class="calib-bar" id="calibBar"></div></div>
+<p style="font-size:11px;color:var(--t3);margin:8px 0" id="calibStatus" data-t="measuring">Measuring...</p>
+<button class="btn btn-a" id="calibBtn2" onclick="startCalibMeasure()" data-t="start">Start</button>
+</div>
+<div id="calibStep3" class="calib-step" style="display:none">
+<div class="calib-icon">🔊</div>
+<h3 style="margin:10px 0;font-size:14px" data-t="referenceLevel">Step 3: Reference Level</h3>
+<div class="calib-input-row">
+<span style="font-size:12px" data-t="measuredDb">Measured</span>:
+<span style="font-weight:700;color:var(--a)" id="calibMeasured">-- dB</span>
+</div>
+<div class="calib-input-row" style="margin-top:10px">
+<label style="font-size:12px" data-t="referenceExpected">Reference (expected)</label>:
+<input type="number" class="calib-input" id="calibRef" value="30" min="20" max="60"> <span style="font-size:12px">dB</span>
+</div>
+<p style="font-size:10px;color:var(--t3);margin:8px 0" data-t="typicalQuiet">Typical quiet room: 30-35 dB</p>
+<button class="btn btn-a" onclick="applyCalibration()" data-t="applyCalib">Apply Calibration</button>
+</div>
+<div id="calibStep4" class="calib-step" style="display:none">
+<div class="calib-icon">✅</div>
+<h3 style="margin:10px 0;font-size:14px;color:var(--a)" data-t="calibComplete">Calibration Complete!</h3>
+<div style="background:var(--bg2);border-radius:10px;padding:12px;margin:12px 0">
+<div class="calib-result-row"><span data-t="offsetApplied">Offset Applied</span>:<span id="calibOffsetResult">+0 dB</span></div>
+<div class="calib-result-row"><span data-t="calibratedOn">Calibrated On</span>:<span id="calibDateResult">--</span></div>
+</div>
+<p style="font-size:11px;color:var(--t3);margin-bottom:16px" data-t="recalibrateAnytime">You can recalibrate anytime from settings.</p>
+<button class="btn btn-a" onclick="closeCalib()" data-t="done">Done</button>
+</div>
+<button class="btn btn-o" onclick="closeCalib()" style="margin-top:8px" data-t="cancel">Cancel</button>
+</div></div>
+<div class="modal" id="friendM"><div class="modal-box"><div class="modal-t">👥 <span data-t="addFriend">Add Friend</span></div><div class="code-box"><div style="font-size:11px;color:var(--t3)" data-t="yourFriendCode">Your Friend Code</div><div class="code-v" id="myCode">------</div><div class="code-c" onclick="copyCode()">📋 <span data-t="tapToCopy">Tap to copy</span></div></div><div class="in-box"><span class="in-ic">🔑</span><input class="in" id="friendIn" data-p="enterCode"></div><button class="btn btn-a" onclick="sendRequest()">Send Request</button><div class="sec" style="margin-top:16px">📥 Incoming (<span id="inCnt">0</span>)</div><div id="inReqs"></div><div class="sec">📤 Pending (<span id="outCnt">0</span>)</div><div id="outReqs"></div><div class="sec"><span data-t="yourFriends">Your Friends</span> (<span id="frCnt">0</span>)</div><div id="frListM"></div><button class="btn btn-o" onclick="closeFriend()" data-t="close">Close</button></div></div>
+<div class="modal" id="editM"><div class="modal-box"><div class="modal-t">✏️ <span data-t="editProfile">Edit Profile</span></div><div class="in-box"><span class="in-ic">👤</span><input class="in" id="eName" data-p="name"></div><div class="in-box"><span class="in-ic">@</span><input class="in" id="eUser" data-p="username"></div><div style="font-size:12px;color:var(--t2);margin-bottom:8px" data-t="avatar">Avatar</div><div class="av-pick" id="eAv"></div><button class="btn btn-a" onclick="saveProf()" data-t="save">Save</button><button class="btn btn-o" onclick="closeEdit()" data-t="cancel">Cancel</button></div></div>
+<div class="app">
+<div class="tab on" id="homeT"><div class="box">
+<div class="home-tabs">
+<button class="home-tab on" id="htOverview" onclick="switchHomeTab('overview')">📊 <span data-t="overview">Overview</span></button>
+<button class="home-tab" id="htHealth" onclick="switchHomeTab('health')">🏥 <span data-t="health">Health</span></button>
+<button class="home-tab" id="htActivity" onclick="switchHomeTab('activity')">🎯 <span data-t="activity">Activity</span></button>
+</div>
+<div class="home-content" id="hcOverview">
+<div class="card score"><div style="font-size:12px;opacity:0.9" data-t="hearingHealth">Hearing Health Score</div><div class="score-v" id="hp">100</div><div class="score-s" id="hpS" data-t="excellent">Excellent</div><div class="score-bar"><div class="score-fill" id="hpF" style="width:100%"></div></div></div>
+<div class="stats"><div class="stat"><div class="stat-v" id="sH">0</div><div class="stat-l" data-t="hunts">Hunts</div></div><div class="stat"><div class="stat-v" id="sSt">0</div><div class="stat-l" data-t="streak">Streak</div></div><div class="stat"><div class="stat-v" id="sAv2">0</div><div class="stat-l" data-t="avgDb">Avg dB</div></div><div class="stat"><div class="stat-v" id="sMx">0</div><div class="stat-l" data-t="maxDb">Max dB</div></div></div>
+<div class="sec"><span data-t="friends">Friends</span><button class="sec-btn" onclick="openFriend()">+ <span data-t="add">Add</span></button></div><div class="fr-row" id="frRow"></div>
+<div class="sec" data-t="achievements">Achievements</div><div class="ach-row" id="achRow"></div>
+</div>
+<div class="home-content" id="hcHealth" style="display:none">
+<div class="card score"><div style="font-size:12px;opacity:0.9" data-t="hearingHealth">Hearing Health Score</div><div class="score-v" id="hp2">100</div><div class="score-s" id="hpS2" data-t="excellent">Excellent</div><div class="score-bar"><div class="score-fill" id="hpF2" style="width:100%"></div></div></div>
+<div class="sec">⏱️ <span data-t="dailyExposure">Daily Noise Exposure</span></div>
+<div class="exposure-card" id="exposureCard"><div class="exp-header"><span class="exp-date" id="expDate">Today</span><span class="exp-total" id="expTotal">0m total</span></div><div class="exp-row"><div class="exp-label"><span class="exp-dot safe"></span>Safe (&lt;60 dB)</div><div class="exp-bar-wrap"><div class="exp-bar safe" id="expBarSafe" style="width:0%"></div></div><div class="exp-time" id="expTimeSafe">0m</div></div><div class="exp-row"><div class="exp-label"><span class="exp-dot mod"></span>Moderate (60-75)</div><div class="exp-bar-wrap"><div class="exp-bar mod" id="expBarMod" style="width:0%"></div></div><div class="exp-time" id="expTimeMod">0m</div></div><div class="exp-row"><div class="exp-label"><span class="exp-dot loud"></span>Loud (75-85)</div><div class="exp-bar-wrap"><div class="exp-bar loud" id="expBarLoud" style="width:0%"></div></div><div class="exp-time" id="expTimeLoud">0m</div></div><div class="exp-row"><div class="exp-label"><span class="exp-dot danger"></span>Danger (&gt;85)</div><div class="exp-bar-wrap"><div class="exp-bar danger" id="expBarDanger" style="width:0%"></div></div><div class="exp-time" id="expTimeDanger">0m</div></div><div class="exp-warning" id="expWarning" style="display:none"><span class="exp-warn-icon">⚠️</span><span class="exp-warn-text">You've exceeded safe exposure limits today!</span></div><div class="exp-limits"><div class="exp-limit-item"><span>85 dB limit:</span><span id="exp85Limit">8h / 8h</span></div><div class="exp-limit-item"><span>90 dB limit:</span><span id="exp90Limit">2h / 2h</span></div></div></div>
+<div class="sec">💡 <span data-t="healthTips">Health Tips</span></div>
+<div class="health-tips" id="healthTips"></div>
+</div>
+<div class="home-content" id="hcActivity" style="display:none">
+<div class="sec" data-t="dailyMissions">Daily Missions</div><div id="misA"></div>
+<div class="sec" data-t="achievements">Achievements</div><div class="ach-row" id="achRow2"></div>
+</div>
+</div></div>
+<div class="tab" id="huntT"><div class="box"><div class="in-box"><span class="in-ic">📍</span><input class="in" id="locIn" data-p="location"><button class="in-btn" onclick="getLoc()" data-t="auto">Auto</button></div><div class="comp-a"><div class="comp"><div class="comp-l n">N</div><div class="comp-l e">E</div><div class="comp-l s">S</div><div class="comp-l w">W</div><div class="arrow" id="arrow"></div><div class="comp-dot"></div></div></div><div class="db-a"><span class="db-v" id="dbV">0</span><span class="db-u">dB</span><div><div class="db-tag safe" id="dbT" data-t="safe">Safe</div></div></div><div class="snd" id="sndC"><span>🔇</span><span data-t="noSound">No sound</span></div><div class="freq" id="freqB"></div><div style="text-align:center"><button class="start" id="startB" onclick="toggleRec()"><div class="start-i" id="startI">▶️</div><div class="start-t" id="startT" data-t="start">START</div></button></div><div class="mode"><div class="mode-b on" id="modeN" onclick="setMode('n')"><div>⏱️</div><span data-t="sec15">15 sec</span></div><div class="mode-b" id="modeC" onclick="setMode('c')"><div>♾️</div><span data-t="continuous">Continuous</span></div></div><div class="sec" data-t="tags">Tags</div><div class="tags" id="tagsR"></div><div class="sec" data-t="notes">Notes</div><textarea class="notes" id="notesIn" data-p="addNotes"></textarea><div class="rec-audio-toggle"><label class="rec-audio-label"><input type="checkbox" id="recAudioChk" checked><span class="rec-audio-box"></span><span>🎙️ <span data-t="saveAudio">Save audio sample</span></span></label></div><div class="sec" data-t="method">Detection Method</div><div class="meths" id="methR"></div></div></div>
+<div class="tab" id="anaT"><div class="box"><div class="card" style="background:var(--bg2)"><div style="display:flex;justify-content:space-between;margin-bottom:10px"><div style="font-size:14px;font-weight:600" data-t="thisWeek">This Week</div><div style="font-size:11px;color:var(--t3)" id="rptD"></div></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px"><div style="text-align:center"><div style="font-size:20px;font-weight:700;color:var(--a)" id="rptH">0</div><div style="font-size:10px;color:var(--t3)" data-t="recordings">Recordings</div></div><div style="text-align:center"><div style="font-size:20px;font-weight:700;color:var(--a)" id="rptA">0</div><div style="font-size:10px;color:var(--t3)" data-t="avgDb">Avg dB</div></div><div style="text-align:center"><div style="font-size:20px;font-weight:700;color:var(--a)" id="rptT">0m</div><div style="font-size:10px;color:var(--t3)" data-t="exposure">Exposure</div></div></div></div><div class="ch-card"><div class="ch-t">📈 <span data-t="noiseLevels">Noise Levels</span></div><div class="ch-box"><canvas id="ch1"></canvas></div></div><div class="ch-card"><div class="ch-t">📊 <span data-t="weeklyActivity">Weekly Activity</span></div><div class="ch-box"><canvas id="ch2"></canvas></div></div><div class="sec">🕐 <span data-t="heatmap">Heatmap by Hour</span></div><div class="card"><div class="hm" id="hm"></div><div class="hm-l"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>11pm</span></div></div><div class="ins"><span>💡</span><div class="ins-t" id="insT" data-t="insight">Record samples to get insights.</div></div></div></div>
+<div class="tab" id="mapT"><div class="box"><div class="sec">🗺️ <span data-t="noiseMap">Noise Map</span></div><div class="map-toggle"><button class="map-tog-btn on" id="togMarkers" onclick="toggleMapView('markers')">📍 <span data-t="markers">Markers</span></button><button class="map-tog-btn" id="togHeatmap" onclick="toggleMapView('heatmap')">🔥 <span data-t="heatmapView">Heatmap</span></button></div><div class="map-c"><div id="map"></div><div class="map-legend" id="mapLegend" style="display:none"><div class="legend-title">Noise Level</div><div class="legend-scale"><div class="legend-bar"></div><div class="legend-labels"><span>30 dB</span><span>60 dB</span><span>90+ dB</span></div></div></div></div><div class="com-card"><div class="com-t">🌍 <span data-t="communityStats">Community Stats</span></div><div class="com-d" data-t="realTimeData">Real-time data from users worldwide</div><div class="com-s"><div class="com-st"><div class="com-v" id="comU">0</div><div class="com-l" data-t="users">Users</div></div><div class="com-st"><div class="com-v" id="comR">0</div><div class="com-l" data-t="recordings">Recordings</div></div><div class="com-st"><div class="com-v" id="comC">0</div><div class="com-l" data-t="countries">Countries</div></div></div></div><div class="sec" data-t="yourLocations">Your Locations</div><div id="locL"></div><div class="sec">🏆 <span data-t="leaderboard">Leaderboard</span></div><div class="map-toggle"><button class="map-tog-btn on" id="togLbFriends" onclick="toggleLB('friends')">👥 <span data-t="friends">Friends</span></button><button class="map-tog-btn" id="togLbGlobal" onclick="toggleLB('global')">🌍 <span data-t="global">Global</span></button></div><div class="card" id="lbFriends"></div><div class="card" id="lbGlobal" style="display:none"></div></div></div>
+<div class="tab" id="profT"><div class="box"><div class="prof" onclick="openEdit()"><div class="av" id="pAv">🎯</div><div class="prof-n" id="pN">User</div><div class="prof-u" id="pU">@user</div><div class="prof-b"><div class="badge-wrap"><span class="badge" id="pB1">🌱 Beginner</span><span class="badge-prog" id="pB1P">0/10 hunts</span></div><div class="badge-wrap"><span class="badge" id="pB2">🔰 Rookie</span><span class="badge-prog" id="pB2P">Lvl 0/3</span></div></div><div class="prof-s"><div class="ps"><div class="ps-v" id="pLv">1</div><div class="ps-l" data-t="level">Level</div></div><div class="ps"><div class="ps-v" id="pXP">0</div><div class="ps-l">XP</div></div><div class="ps"><div class="ps-v" id="pH">0</div><div class="ps-l" data-t="hunts">Hunts</div></div><div class="ps"><div class="ps-v" id="pHP">100</div><div class="ps-l" data-t="health">Health</div></div></div></div><p style="text-align:center;font-size:11px;color:var(--t3);margin:-8px 0 12px" data-t="tapToEdit">Tap to edit</p><div class="xp-bar"><div class="xp-header"><span class="xp-lvl">⭐ Level <span id="xpLvl">1</span></span><span class="xp-next">Next: Level <span id="xpNextLvl">2</span></span></div><div class="xp-track"><div class="xp-fill" id="xpFill" style="width:0%"></div></div><div class="xp-info"><span><span id="xpCur">0</span> XP</span><span><span id="xpNeed">100</span> XP needed</span></div></div><button class="settings-btn" onclick="openSettings()"><span class="settings-btn-icon">⚙️</span><span class="settings-btn-text" data-t="settings">Settings</span><span class="settings-btn-arrow">›</span></button><div class="sec">🔊 <span data-t="soundSamples">Sound Samples Library</span><span class="sample-count" id="sampleCount">0</span></div><div id="soundLib" class="sound-lib"></div><div class="sec" data-t="recentActivity">Recent Activity</div><div id="actL"></div></div></div>
+</div>
+<nav class="nav"><div class="nav-inner"><button class="nav-btn on" onclick="goTab('home')"><div class="i">🏠</div><div data-t="navHome">Home</div></button><button class="nav-btn" onclick="goTab('hunt')"><div class="i">🎯</div><div data-t="navHunt">Hunt</div></button><button class="nav-btn" onclick="goTab('ana')"><div class="i">📊</div><div data-t="navAna">Analytics</div></button><button class="nav-btn" onclick="goTab('map')"><div class="i">🗺️</div><div data-t="navMap">Map</div></button><button class="nav-btn" onclick="goTab('prof')"><div class="i">👤</div><div data-t="navProf">Profile</div></button></div></nav>
+<script>
+let auth=null,fireDb=null;
+const firebaseConfig={apiKey:"AIzaSyCzbREFEvwswQq65SwkPijHP-qD9tBnTL8",authDomain:"ecosense-28e53.firebaseapp.com",projectId:"ecosense-28e53",storageBucket:"ecosense-28e53.firebasestorage.app",messagingSenderId:"211638698530",appId:"1:211638698530:web:ebdae680e9a201bb08807b"};
+try{
+  firebase.initializeApp(firebaseConfig);
+  auth=firebase.auth();
+  fireDb=firebase.firestore();
+}catch(e){console.error('Firebase init error:',e)}
+let currentUser=null;
+function genCode(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code='';for(let i=0;i<6;i++)code+=chars[Math.floor(Math.random()*chars.length)];return code}
+const AVS=['🎯','🦊','🐱','🐶','🦁','🐼','🦄','🐸','🐯','🐨'];
+function showLogin(){document.getElementById('authLogin').style.display='block';document.getElementById('authSignup').style.display='none';document.getElementById('authErr').textContent=''}
+function showSignup(){document.getElementById('authLogin').style.display='none';document.getElementById('authSignup').style.display='block';document.getElementById('signErr').textContent='';document.getElementById('signAv').innerHTML=AVS.map(a=>'<div class="av-o'+(a==='🎯'?' sel':'')+'" onclick="selAvSign(this)">'+a+'</div>').join('')}
+function selAvSign(el){document.querySelectorAll('#signAv .av-o').forEach(o=>o.classList.remove('sel'));el.classList.add('sel')}
+async function doLogin(){if(!auth){alert('Firebase not loaded');return}const email=document.getElementById('loginEmail').value.trim();const pass=document.getElementById('loginPass').value;const btn=document.querySelector('#authLogin .btn-a');document.getElementById('authErr').textContent='';if(!email||!pass){document.getElementById('authErr').textContent='Please fill all fields';return}btn.textContent='Loading...';btn.disabled=true;try{console.log('Attempting login...');const cred=await auth.signInWithEmailAndPassword(email,pass);console.log('Login success, loading data...');await loadUserData(cred.user.uid);document.getElementById('authM').classList.remove('show');toast('✅','Welcome back!')}catch(e){console.error('Login error:',e);document.getElementById('authErr').textContent=e.message}finally{btn.textContent='Login';btn.disabled=false}}
+async function doSignup(){if(!auth||!fireDb){alert('Firebase not loaded');return}const name=document.getElementById('signName').value.trim();const username=document.getElementById('signUser').value.trim().toLowerCase().replace(/[^a-z0-9_]/g,'');const email=document.getElementById('signEmail').value.trim();const pass=document.getElementById('signPass').value;const av=document.querySelector('#signAv .av-o.sel');const btn=document.querySelector('#authSignup .btn-a');document.getElementById('signErr').textContent='';if(!name||!username||!email||!pass){document.getElementById('signErr').textContent='Please fill all fields';return}if(username.length<3){document.getElementById('signErr').textContent='Username min 3 characters';return}if(pass.length<6){document.getElementById('signErr').textContent='Password min 6 characters';return}btn.textContent='Creating...';btn.disabled=true;try{console.log('Creating account...');const cred=await auth.createUserWithEmailAndPassword(email,pass);console.log('Auth created, saving to Firestore...');const code=genCode();const userData={uid:cred.user.uid,name:name,username:username,email:email,avatar:av?av.textContent:'🎯',code:code,level:1,xp:0,hunts:0,streak:0,hp:100,maxDb:0,friends:[],createdAt:firebase.firestore.FieldValue.serverTimestamp()};await fireDb.collection('users').doc(cred.user.uid).set(userData);console.log('User saved, saving code...');await fireDb.collection('codes').doc(code).set({uid:cred.user.uid,username:username,name:name,avatar:av?av.textContent:'🎯'});console.log('All done!');user=userData;document.getElementById('authM').classList.remove('show');updateCom();toast('🎉','Account created!')}catch(e){console.error('Signup error:',e);document.getElementById('signErr').textContent=e.message}finally{btn.textContent='Create Account';btn.disabled=false}}
+async function loadUserData(uid){if(!fireDb)return;try{const doc=await fireDb.collection('users').doc(uid).get();if(doc.exists){user=doc.data();user.uid=uid;lvl=user.level||1;xp=user.xp||0;streak=user.streak||0;hp=user.hp||100;maxDb=user.maxDb||0;friends=user.friends||[];const recsSnap=await fireDb.collection('users').doc(uid).collection('recordings').orderBy('ts','desc').get();recs=[];recsSnap.forEach(d=>recs.push({id:d.id,...d.data()}));updateUI();updateFr();updateAct();setupReqListeners();setTimeout(()=>{initCharts();updateCharts();updateHM();updateLocL();addRecsToMap()},500)}}catch(e){console.error('Load user error:',e)}}
+async function saveToCloud(){if(!user||!user.uid||!fireDb)return;try{await fireDb.collection('users').doc(user.uid).update({level:lvl,xp:xp,streak:streak,hp:hp,maxDb:maxDb,hunts:recs.length,friends:friends})}catch(e){console.log('Cloud save error:',e)}}
+async function saveRecToCloud(rec){if(!user||!user.uid||!fireDb)return;try{await fireDb.collection('users').doc(user.uid).collection('recordings').doc(rec.id.toString()).set(rec)}catch(e){console.log('Rec save error:',e)}}
+function logout(){if(confirm('Logout?')){reqUnsubs.forEach(u=>u());reqUnsubs=[];inReqs=[];outReqs=[];if(auth)auth.signOut();user=null;recs=[];friends=[];document.getElementById('authM').classList.add('show');showLogin();toast('👋','Logged out')}}
+if(auth){auth.onAuthStateChanged(async(u)=>{if(u){currentUser=u;await loadUserData(u.uid);document.getElementById('authM').classList.remove('show')}else{document.getElementById('authM').classList.add('show');showLogin()}});}
+const T={en:{appName:"Ecosense Pro",welcome:"Welcome to Ecosense",createProfile:"Create your profile",chooseAvatar:"Choose avatar",getStarted:"Get Started",chooseLanguage:"Choose Language",done:"Done",addFriend:"Add Friend",yourFriendCode:"Your Friend Code",tapToCopy:"Tap to copy",enterCode:"Enter friend code",addFriendBtn:"Add Friend",yourFriends:"Your Friends",close:"Close",editProfile:"Edit Profile",avatar:"Avatar",save:"Save",cancel:"Cancel",hearingHealth:"Hearing Health Score",excellent:"Excellent",good:"Good",atRisk:"At Risk",hunts:"Hunts",streak:"Streak",avgDb:"Avg dB",maxDb:"Max dB",friends:"Friends",add:"Add",achievements:"Achievements",dailyMissions:"Daily Missions",auto:"Auto",location:"Location...",safe:"Safe",moderate:"Moderate",loud:"Loud",danger:"Danger!",noSound:"No sound",start:"START",stop:"STOP",sec15:"15 sec",continuous:"Continuous",tags:"Tags",notes:"Notes",addNotes:"Add notes...",method:"Detection Method",thisWeek:"This Week",recordings:"Recordings",exposure:"Exposure",noiseLevels:"Noise Levels",weeklyActivity:"Weekly Activity",heatmap:"Heatmap by Hour",insight:"Record samples to get insights.",noiseMap:"Noise Map",communityStats:"Community Stats",realTimeData:"Real-time data from users worldwide",users:"Users",countries:"Countries",yourLocations:"Your Locations",leaderboard:"Leaderboard",level:"Level",health:"Health",tapToEdit:"Tap to edit",settings:"Settings",darkMode:"Dark Mode",language:"Language",exportData:"Export Data",clearData:"Clear All Data",recentActivity:"Recent Activity",navHome:"Home",navHunt:"Hunt",navAna:"Analytics",navMap:"Map",navProf:"Profile",indoor:"Indoor",outdoor:"Outdoor",work:"Work",traffic:"Traffic",rotation:"Rotation",multiMic:"Multi-Mic",ar:"AR",firstHunt:"First Hunt",tenHunts:"10 Hunts",quietZone:"Quiet Zone",loudHunter:"Loud Hunter",dayStreak:"7 Day Streak",levelTen:"Level 10",firstRec:"First Recording",recOne:"Record one sample",dirFinder:"Direction Finder",findDir3:"Find direction 3x",quietSeeker:"Quiet Seeker",findUnder45:"Find under 45 dB",noFriends:"No friends yet",noLocs:"No locations yet",noActivity:"No activity yet",yourName:"Your name",username:"Username",name:"Name",highExp:"⚠️ High exposure!",modExp:"📊 Moderate exposure",lowExp:"✅ Great! Mostly quiet",noiseAlerts:"Noise Alerts",vibrateAlert:"Vibrate on Alert",calibrateMic:"Calibrate Microphone",calibrated:"Calibrated",appVersion:"App Version",alerts:"Alerts",calibration:"Calibration",appearance:"Appearance",data:"Data",about:"About",overview:"Overview",activity:"Activity",healthTips:"Health Tips",dailyExposure:"Daily Noise Exposure",total:"total",safeLevel:"Safe (<60 dB)",modLevel:"Moderate (60-75)",loudLevel:"Loud (75-85)",dangerLevel:"Danger (>85)",limitLeft:"left",exceededLimits:"You've exceeded safe exposure limits today!",approachingLimits:"Approaching safe exposure limits. Take a break!",markers:"Markers",heatmapView:"Heatmap",global:"Global",soundSamples:"Sound Samples Library",noSamples:"No sound samples yet",saveAudio:"Save audio sample",exportPdf:"Export PDF Report",exportCsv:"Export CSV Data",offlineMode:"Offline Mode Activated",offlineMsg:"You're currently offline. The app will continue to work.",availableOffline:"Available Offline",limitedOffline:"Limited Offline",connectInternet:"For the best experience, connect to the internet.",gotIt:"Got it!",backOnline:"Back online!",syncing:"Syncing",pending:"pending",online:"Online",offline:"Offline",quietPlace:"Find a Quiet Place",quietPlaceDesc:"Go to the quietest room available. Close windows and doors.",measureAmbient:"Measure Ambient Noise",measuring:"Measuring...",keepStill:"Keep phone still...",measureComplete:"Measurement complete!",referenceLevel:"Reference Level",measuredDb:"Measured",referenceExpected:"Reference (expected)",typicalQuiet:"Typical quiet room: 30-35 dB",applyCalib:"Apply Calibration",calibComplete:"Calibration Complete!",offsetApplied:"Offset Applied",calibratedOn:"Calibrated On",recalibrateAnytime:"You can recalibrate anytime from settings."},
+es:{appName:"Ecosense Pro",welcome:"Bienvenido a Ecosense",createProfile:"Crea tu perfil",chooseAvatar:"Elige avatar",getStarted:"Comenzar",chooseLanguage:"Elegir idioma",done:"Listo",addFriend:"Añadir amigo",yourFriendCode:"Tu código",tapToCopy:"Toca para copiar",enterCode:"Código de amigo",addFriendBtn:"Añadir",yourFriends:"Tus amigos",close:"Cerrar",editProfile:"Editar perfil",avatar:"Avatar",save:"Guardar",cancel:"Cancelar",hearingHealth:"Salud auditiva",excellent:"Excelente",good:"Bueno",atRisk:"En riesgo",hunts:"Búsquedas",streak:"Racha",avgDb:"Prom dB",maxDb:"Máx dB",friends:"Amigos",add:"Añadir",achievements:"Logros",dailyMissions:"Misiones",auto:"Auto",location:"Ubicación...",safe:"Seguro",moderate:"Moderado",loud:"Fuerte",danger:"¡Peligro!",noSound:"Sin sonido",start:"INICIAR",stop:"PARAR",sec15:"15 seg",continuous:"Continuo",tags:"Etiquetas",notes:"Notas",addNotes:"Añadir notas...",method:"Método",thisWeek:"Esta semana",recordings:"Grabaciones",exposure:"Exposición",noiseLevels:"Niveles",weeklyActivity:"Actividad",heatmap:"Por hora",insight:"Graba para información.",noiseMap:"Mapa de ruido",communityStats:"Estadísticas",realTimeData:"Datos en tiempo real",users:"Usuarios",countries:"Países",yourLocations:"Ubicaciones",leaderboard:"Clasificación",level:"Nivel",health:"Salud",tapToEdit:"Toca para editar",settings:"Ajustes",darkMode:"Modo oscuro",language:"Idioma",exportData:"Exportar",clearData:"Borrar datos",recentActivity:"Actividad",navHome:"Inicio",navHunt:"Buscar",navAna:"Análisis",navMap:"Mapa",navProf:"Perfil",indoor:"Interior",outdoor:"Exterior",work:"Trabajo",traffic:"Tráfico",rotation:"Rotación",multiMic:"Multi-Mic",ar:"RA",firstHunt:"Primera",tenHunts:"10 Búsquedas",quietZone:"Zona tranquila",loudHunter:"Cazador",dayStreak:"Racha 7 días",levelTen:"Nivel 10",firstRec:"Primera grabación",recOne:"Graba una",dirFinder:"Buscador",findDir3:"Encuentra 3x",quietSeeker:"Silencio",findUnder45:"Menos de 45 dB",noFriends:"Sin amigos",noLocs:"Sin ubicaciones",noActivity:"Sin actividad",yourName:"Tu nombre",username:"Usuario",name:"Nombre",highExp:"⚠️ Alta exposición",modExp:"📊 Moderada",lowExp:"✅ ¡Genial!",noiseAlerts:"Alertas de ruido",vibrateAlert:"Vibrar en alerta",calibrateMic:"Calibrar micrófono",calibrated:"Calibrado",appVersion:"Versión",alerts:"Alertas",calibration:"Calibración",appearance:"Apariencia",data:"Datos",about:"Acerca de",overview:"Resumen",activity:"Actividad",healthTips:"Consejos de salud",dailyExposure:"Exposición diaria",total:"total",safeLevel:"Seguro (<60 dB)",modLevel:"Moderado (60-75)",loudLevel:"Fuerte (75-85)",dangerLevel:"Peligro (>85)",limitLeft:"restante",exceededLimits:"¡Has superado los límites seguros hoy!",approachingLimits:"Acercándote a los límites. ¡Descansa!",markers:"Marcadores",heatmapView:"Mapa de calor",global:"Global",soundSamples:"Biblioteca de sonidos",noSamples:"Sin muestras de sonido",saveAudio:"Guardar audio",exportPdf:"Exportar PDF",exportCsv:"Exportar CSV",offlineMode:"Modo sin conexión",offlineMsg:"Estás sin conexión. La app seguirá funcionando.",availableOffline:"Disponible offline",limitedOffline:"Limitado offline",connectInternet:"Para mejor experiencia, conéctate a internet.",gotIt:"¡Entendido!",backOnline:"¡Conectado!",syncing:"Sincronizando",pending:"pendiente",online:"Conectado",offline:"Sin conexión",quietPlace:"Busca un lugar tranquilo",quietPlaceDesc:"Ve a la habitación más silenciosa. Cierra ventanas.",measureAmbient:"Medir ruido ambiental",measuring:"Midiendo...",keepStill:"Mantén el teléfono quieto...",measureComplete:"¡Medición completa!",referenceLevel:"Nivel de referencia",measuredDb:"Medido",referenceExpected:"Referencia (esperado)",typicalQuiet:"Habitación típica: 30-35 dB",applyCalib:"Aplicar calibración",calibComplete:"¡Calibración completa!",offsetApplied:"Ajuste aplicado",calibratedOn:"Calibrado el",recalibrateAnytime:"Puedes recalibrar cuando quieras."},
+fr:{appName:"Ecosense Pro",welcome:"Bienvenue sur Ecosense",createProfile:"Créez votre profil",chooseAvatar:"Choisir avatar",getStarted:"Commencer",chooseLanguage:"Choisir langue",done:"Terminé",addFriend:"Ajouter ami",yourFriendCode:"Votre code",tapToCopy:"Appuyez pour copier",enterCode:"Code ami",addFriendBtn:"Ajouter",yourFriends:"Vos amis",close:"Fermer",editProfile:"Modifier profil",avatar:"Avatar",save:"Enregistrer",cancel:"Annuler",hearingHealth:"Santé auditive",excellent:"Excellent",good:"Bon",atRisk:"À risque",hunts:"Chasses",streak:"Série",avgDb:"Moy dB",maxDb:"Max dB",friends:"Amis",add:"Ajouter",achievements:"Succès",dailyMissions:"Missions",auto:"Auto",location:"Lieu...",safe:"Sûr",moderate:"Modéré",loud:"Fort",danger:"Danger!",noSound:"Pas de son",start:"DÉMARRER",stop:"ARRÊTER",sec15:"15 sec",continuous:"Continu",tags:"Tags",notes:"Notes",addNotes:"Ajouter notes...",method:"Méthode",thisWeek:"Cette semaine",recordings:"Enregistrements",exposure:"Exposition",noiseLevels:"Niveaux",weeklyActivity:"Activité",heatmap:"Par heure",insight:"Enregistrez pour des insights.",noiseMap:"Carte bruit",communityStats:"Statistiques",realTimeData:"Données en direct",users:"Utilisateurs",countries:"Pays",yourLocations:"Vos lieux",leaderboard:"Classement",level:"Niveau",health:"Santé",tapToEdit:"Modifier",settings:"Paramètres",darkMode:"Mode sombre",language:"Langue",exportData:"Exporter",clearData:"Effacer",recentActivity:"Activité",navHome:"Accueil",navHunt:"Chasse",navAna:"Analyse",navMap:"Carte",navProf:"Profil",indoor:"Intérieur",outdoor:"Extérieur",work:"Travail",traffic:"Trafic",rotation:"Rotation",multiMic:"Multi-Mic",ar:"RA",firstHunt:"Première",tenHunts:"10 Chasses",quietZone:"Zone calme",loudHunter:"Chasseur",dayStreak:"Série 7 jours",levelTen:"Niveau 10",firstRec:"Premier enreg.",recOne:"Enregistrez un",dirFinder:"Chercheur",findDir3:"Trouvez 3x",quietSeeker:"Calme",findUnder45:"Sous 45 dB",noFriends:"Pas d'amis",noLocs:"Pas de lieux",noActivity:"Pas d'activité",yourName:"Votre nom",username:"Pseudo",name:"Nom",highExp:"⚠️ Forte exposition",modExp:"📊 Modérée",lowExp:"✅ Super!",noiseAlerts:"Alertes bruit",vibrateAlert:"Vibrer sur alerte",calibrateMic:"Calibrer micro",calibrated:"Calibré",appVersion:"Version",alerts:"Alertes",calibration:"Calibration",appearance:"Apparence",data:"Données",about:"À propos",overview:"Aperçu",activity:"Activité",healthTips:"Conseils santé",dailyExposure:"Exposition quotidienne",total:"total",safeLevel:"Sûr (<60 dB)",modLevel:"Modéré (60-75)",loudLevel:"Fort (75-85)",dangerLevel:"Danger (>85)",limitLeft:"restant",exceededLimits:"Vous avez dépassé les limites sûres!",approachingLimits:"Approche des limites. Faites une pause!",markers:"Marqueurs",heatmapView:"Carte chaleur",global:"Global",soundSamples:"Bibliothèque sons",noSamples:"Pas d'échantillons",saveAudio:"Sauver audio",exportPdf:"Exporter PDF",exportCsv:"Exporter CSV",offlineMode:"Mode hors ligne",offlineMsg:"Vous êtes hors ligne. L'app continuera.",availableOffline:"Disponible hors ligne",limitedOffline:"Limité hors ligne",connectInternet:"Pour la meilleure expérience, connectez-vous.",gotIt:"Compris!",backOnline:"De retour en ligne!",syncing:"Synchronisation",pending:"en attente",online:"En ligne",offline:"Hors ligne",quietPlace:"Trouvez un endroit calme",quietPlaceDesc:"Allez dans la pièce la plus silencieuse.",measureAmbient:"Mesurer bruit ambiant",measuring:"Mesure...",keepStill:"Gardez le téléphone immobile...",measureComplete:"Mesure terminée!",referenceLevel:"Niveau référence",measuredDb:"Mesuré",referenceExpected:"Référence (attendu)",typicalQuiet:"Pièce typique: 30-35 dB",applyCalib:"Appliquer calibration",calibComplete:"Calibration terminée!",offsetApplied:"Ajustement appliqué",calibratedOn:"Calibré le",recalibrateAnytime:"Recalibrez quand vous voulez."},
+de:{appName:"Ecosense Pro",welcome:"Willkommen bei Ecosense",createProfile:"Profil erstellen",chooseAvatar:"Avatar wählen",getStarted:"Los geht's",chooseLanguage:"Sprache wählen",done:"Fertig",addFriend:"Freund hinzufügen",yourFriendCode:"Dein Code",tapToCopy:"Tippen zum Kopieren",enterCode:"Freundescode",addFriendBtn:"Hinzufügen",yourFriends:"Deine Freunde",close:"Schließen",editProfile:"Profil bearbeiten",avatar:"Avatar",save:"Speichern",cancel:"Abbrechen",hearingHealth:"Hörgesundheit",excellent:"Ausgezeichnet",good:"Gut",atRisk:"Gefährdet",hunts:"Jagden",streak:"Serie",avgDb:"Ø dB",maxDb:"Max dB",friends:"Freunde",add:"Hinzufügen",achievements:"Erfolge",dailyMissions:"Missionen",auto:"Auto",location:"Standort...",safe:"Sicher",moderate:"Mäßig",loud:"Laut",danger:"Gefahr!",noSound:"Kein Ton",start:"START",stop:"STOPP",sec15:"15 Sek",continuous:"Kontinuierlich",tags:"Tags",notes:"Notizen",addNotes:"Notizen...",method:"Methode",thisWeek:"Diese Woche",recordings:"Aufnahmen",exposure:"Belastung",noiseLevels:"Pegel",weeklyActivity:"Aktivität",heatmap:"Stündlich",insight:"Aufnehmen für Einblicke.",noiseMap:"Lärmkarte",communityStats:"Statistiken",realTimeData:"Echtzeitdaten",users:"Benutzer",countries:"Länder",yourLocations:"Deine Orte",leaderboard:"Rangliste",level:"Level",health:"Gesundheit",tapToEdit:"Bearbeiten",settings:"Einstellungen",darkMode:"Dunkelmodus",language:"Sprache",exportData:"Exportieren",clearData:"Löschen",recentActivity:"Aktivität",navHome:"Start",navHunt:"Jagd",navAna:"Analyse",navMap:"Karte",navProf:"Profil",indoor:"Innen",outdoor:"Außen",work:"Arbeit",traffic:"Verkehr",rotation:"Rotation",multiMic:"Multi-Mic",ar:"AR",firstHunt:"Erste Jagd",tenHunts:"10 Jagden",quietZone:"Ruhezone",loudHunter:"Lärmjäger",dayStreak:"7-Tage-Serie",levelTen:"Level 10",firstRec:"Erste Aufnahme",recOne:"Eine aufnehmen",dirFinder:"Richtungsfinder",findDir3:"3x finden",quietSeeker:"Ruhesucher",findUnder45:"Unter 45 dB",noFriends:"Keine Freunde",noLocs:"Keine Orte",noActivity:"Keine Aktivität",yourName:"Dein Name",username:"Benutzername",name:"Name",highExp:"⚠️ Hohe Belastung",modExp:"📊 Mäßig",lowExp:"✅ Super!",noiseAlerts:"Lärmwarnungen",vibrateAlert:"Vibration bei Warnung",calibrateMic:"Mikrofon kalibrieren",calibrated:"Kalibriert",appVersion:"Version",alerts:"Warnungen",calibration:"Kalibrierung",appearance:"Aussehen",data:"Daten",about:"Über",overview:"Übersicht",activity:"Aktivität",healthTips:"Gesundheitstipps",dailyExposure:"Tägliche Belastung",total:"gesamt",safeLevel:"Sicher (<60 dB)",modLevel:"Mäßig (60-75)",loudLevel:"Laut (75-85)",dangerLevel:"Gefahr (>85)",limitLeft:"übrig",exceededLimits:"Sichere Grenzen überschritten!",approachingLimits:"Nähert sich Grenzen. Pause machen!",markers:"Markierungen",heatmapView:"Wärmekarte",global:"Global",soundSamples:"Klangbibliothek",noSamples:"Keine Klangproben",saveAudio:"Audio speichern",exportPdf:"PDF exportieren",exportCsv:"CSV exportieren",offlineMode:"Offline-Modus",offlineMsg:"Sie sind offline. App funktioniert weiter.",availableOffline:"Offline verfügbar",limitedOffline:"Offline eingeschränkt",connectInternet:"Für beste Erfahrung verbinden.",gotIt:"Verstanden!",backOnline:"Wieder online!",syncing:"Synchronisiere",pending:"ausstehend",online:"Online",offline:"Offline",quietPlace:"Ruhigen Ort finden",quietPlaceDesc:"Gehen Sie zum ruhigsten Raum.",measureAmbient:"Umgebungslärm messen",measuring:"Messen...",keepStill:"Telefon still halten...",measureComplete:"Messung abgeschlossen!",referenceLevel:"Referenzpegel",measuredDb:"Gemessen",referenceExpected:"Referenz (erwartet)",typicalQuiet:"Typischer Raum: 30-35 dB",applyCalib:"Kalibrierung anwenden",calibComplete:"Kalibrierung abgeschlossen!",offsetApplied:"Anpassung angewendet",calibratedOn:"Kalibriert am",recalibrateAnytime:"Jederzeit neu kalibrieren."},
+ar:{appName:"إيكوسنس برو",welcome:"مرحباً بك",createProfile:"أنشئ ملفك",chooseAvatar:"اختر الصورة",getStarted:"ابدأ",chooseLanguage:"اختر اللغة",done:"تم",addFriend:"إضافة صديق",yourFriendCode:"رمزك",tapToCopy:"انقر للنسخ",enterCode:"رمز الصديق",addFriendBtn:"إضافة",yourFriends:"أصدقاؤك",close:"إغلاق",editProfile:"تعديل",avatar:"الصورة",save:"حفظ",cancel:"إلغاء",hearingHealth:"صحة السمع",excellent:"ممتاز",good:"جيد",atRisk:"في خطر",hunts:"عمليات",streak:"سلسلة",avgDb:"متوسط",maxDb:"أقصى",friends:"الأصدقاء",add:"إضافة",achievements:"الإنجازات",dailyMissions:"المهام",auto:"تلقائي",location:"الموقع...",safe:"آمن",moderate:"معتدل",loud:"صاخب",danger:"خطر!",noSound:"لا صوت",start:"ابدأ",stop:"توقف",sec15:"15 ثانية",continuous:"مستمر",tags:"العلامات",notes:"ملاحظات",addNotes:"أضف ملاحظات...",method:"طريقة الكشف",thisWeek:"هذا الأسبوع",recordings:"التسجيلات",exposure:"التعرض",noiseLevels:"المستويات",weeklyActivity:"النشاط",heatmap:"بالساعة",insight:"سجل للحصول على رؤى.",noiseMap:"خريطة الضوضاء",communityStats:"إحصائيات",realTimeData:"بيانات حية",users:"المستخدمون",countries:"البلدان",yourLocations:"مواقعك",leaderboard:"المتصدرون",level:"المستوى",health:"الصحة",tapToEdit:"للتعديل",settings:"الإعدادات",darkMode:"الوضع الداكن",language:"اللغة",exportData:"تصدير",clearData:"مسح",recentActivity:"النشاط",navHome:"الرئيسية",navHunt:"البحث",navAna:"التحليلات",navMap:"الخريطة",navProf:"الملف",indoor:"داخلي",outdoor:"خارجي",work:"العمل",traffic:"المرور",rotation:"الدوران",multiMic:"متعدد",ar:"AR",firstHunt:"الأول",tenHunts:"10 عمليات",quietZone:"منطقة هادئة",loudHunter:"صائد",dayStreak:"سلسلة 7",levelTen:"المستوى 10",firstRec:"التسجيل الأول",recOne:"سجل عينة",dirFinder:"محدد",findDir3:"حدد 3 مرات",quietSeeker:"الهدوء",findUnder45:"أقل من 45",noFriends:"لا أصدقاء",noLocs:"لا مواقع",noActivity:"لا نشاط",yourName:"اسمك",username:"المستخدم",name:"الاسم",highExp:"⚠️ تعرض عالي",modExp:"📊 معتدل",lowExp:"✅ رائع!",noiseAlerts:"تنبيهات الضوضاء",vibrateAlert:"اهتزاز عند التنبيه",calibrateMic:"معايرة الميكروفون",calibrated:"تمت المعايرة",appVersion:"الإصدار",alerts:"التنبيهات",calibration:"المعايرة",appearance:"المظهر",data:"البيانات",about:"حول",overview:"نظرة عامة",activity:"النشاط",healthTips:"نصائح صحية",dailyExposure:"التعرض اليومي",total:"إجمالي",safeLevel:"آمن (<60 ديسيبل)",modLevel:"معتدل (60-75)",loudLevel:"صاخب (75-85)",dangerLevel:"خطر (>85)",limitLeft:"متبقي",exceededLimits:"تجاوزت الحدود الآمنة!",approachingLimits:"تقترب من الحدود. خذ استراحة!",markers:"علامات",heatmapView:"خريطة حرارية",global:"عالمي",soundSamples:"مكتبة الأصوات",noSamples:"لا عينات صوتية",saveAudio:"حفظ الصوت",exportPdf:"تصدير PDF",exportCsv:"تصدير CSV",offlineMode:"وضع عدم الاتصال",offlineMsg:"أنت غير متصل. التطبيق سيعمل.",availableOffline:"متاح بدون اتصال",limitedOffline:"محدود بدون اتصال",connectInternet:"للحصول على أفضل تجربة، اتصل بالإنترنت.",gotIt:"حسناً!",backOnline:"عدت للاتصال!",syncing:"مزامنة",pending:"معلق",online:"متصل",offline:"غير متصل",quietPlace:"ابحث عن مكان هادئ",quietPlaceDesc:"اذهب إلى أهدأ غرفة. أغلق النوافذ.",measureAmbient:"قياس الضوضاء المحيطة",measuring:"قياس...",keepStill:"حافظ على الهاتف ثابتاً...",measureComplete:"اكتمل القياس!",referenceLevel:"مستوى المرجع",measuredDb:"المقاس",referenceExpected:"المرجع (المتوقع)",typicalQuiet:"غرفة نموذجية: 30-35 ديسيبل",applyCalib:"تطبيق المعايرة",calibComplete:"اكتملت المعايرة!",offsetApplied:"تم تطبيق التعديل",calibratedOn:"تمت المعايرة في",recalibrateAnytime:"يمكنك إعادة المعايرة في أي وقت."},
+zh:{appName:"Ecosense Pro",welcome:"欢迎使用 Ecosense",createProfile:"创建资料",chooseAvatar:"选择头像",getStarted:"开始",chooseLanguage:"选择语言",done:"完成",addFriend:"添加好友",yourFriendCode:"您的代码",tapToCopy:"点击复制",enterCode:"好友代码",addFriendBtn:"添加",yourFriends:"您的好友",close:"关闭",editProfile:"编辑资料",avatar:"头像",save:"保存",cancel:"取消",hearingHealth:"听力健康",excellent:"优秀",good:"良好",atRisk:"有风险",hunts:"搜索",streak:"连续",avgDb:"平均",maxDb:"最高",friends:"好友",add:"添加",achievements:"成就",dailyMissions:"每日任务",auto:"自动",location:"位置...",safe:"安全",moderate:"中等",loud:"响亮",danger:"危险！",noSound:"无声音",start:"开始",stop:"停止",sec15:"15秒",continuous:"连续",tags:"标签",notes:"备注",addNotes:"添加备注...",method:"检测方法",thisWeek:"本周",recordings:"录音",exposure:"暴露",noiseLevels:"水平",weeklyActivity:"活动",heatmap:"每小时",insight:"录制以获取洞察。",noiseMap:"噪音地图",communityStats:"社区统计",realTimeData:"实时数据",users:"用户",countries:"国家",yourLocations:"您的位置",leaderboard:"排行榜",level:"等级",health:"健康",tapToEdit:"点击编辑",settings:"设置",darkMode:"深色模式",language:"语言",exportData:"导出",clearData:"清除",recentActivity:"活动",navHome:"首页",navHunt:"搜索",navAna:"分析",navMap:"地图",navProf:"个人",indoor:"室内",outdoor:"室外",work:"工作",traffic:"交通",rotation:"旋转",multiMic:"多麦克风",ar:"AR",firstHunt:"首次",tenHunts:"10次",quietZone:"安静区",loudHunter:"猎手",dayStreak:"7天",levelTen:"10级",firstRec:"首次录音",recOne:"录制一个",dirFinder:"探测",findDir3:"找到3次",quietSeeker:"寻找者",findUnder45:"低于45dB",noFriends:"没有好友",noLocs:"没有位置",noActivity:"没有活动",yourName:"您的名字",username:"用户名",name:"姓名",highExp:"⚠️ 高暴露",modExp:"📊 中等",lowExp:"✅ 很好!",noiseAlerts:"噪音警报",vibrateAlert:"警报时振动",calibrateMic:"校准麦克风",calibrated:"已校准",appVersion:"版本",alerts:"警报",calibration:"校准",appearance:"外观",data:"数据",about:"关于",overview:"概览",activity:"活动",healthTips:"健康提示",dailyExposure:"每日噪音暴露",total:"总计",safeLevel:"安全 (<60 dB)",modLevel:"中等 (60-75)",loudLevel:"响亮 (75-85)",dangerLevel:"危险 (>85)",limitLeft:"剩余",exceededLimits:"您已超过今天的安全限制！",approachingLimits:"接近安全限制。休息一下！",markers:"标记",heatmapView:"热力图",global:"全球",soundSamples:"声音样本库",noSamples:"没有声音样本",saveAudio:"保存音频",exportPdf:"导出PDF报告",exportCsv:"导出CSV数据",offlineMode:"离线模式已激活",offlineMsg:"您目前处于离线状态。应用将继续工作。",availableOffline:"离线可用",limitedOffline:"离线受限",connectInternet:"为获得最佳体验，请连接互联网。",gotIt:"知道了！",backOnline:"恢复在线！",syncing:"同步中",pending:"待处理",online:"在线",offline:"离线",quietPlace:"找一个安静的地方",quietPlaceDesc:"去最安静的房间。关上门窗。",measureAmbient:"测量环境噪音",measuring:"测量中...",keepStill:"保持手机静止...",measureComplete:"测量完成！",referenceLevel:"参考水平",measuredDb:"测量值",referenceExpected:"参考（预期）",typicalQuiet:"典型安静房间：30-35 dB",applyCalib:"应用校准",calibComplete:"校准完成！",offsetApplied:"已应用偏移",calibratedOn:"校准日期",recalibrateAnytime:"您可以随时重新校准。"}};
+let user=null,lvl=1,xp=0,streak=0,hp=100,maxDb=0,recs=[],friends=[],dark=false,lang='en';let ach={a1:0,a2:0,a3:0,a4:0,a5:0,a6:0},dailyMis={date:'',ids:[],progress:{},completed:{}},comInst=null;let recording=false,stream=null,ctx=null,an=null,dir=0,db=0,pDir=0,pDb=0,devDir=0,mode='n',meth=1,selTags=[];let lat=null,lng=null,map=null,markers=[],mapOK=false,charts={},heatLayer=null,mapViewMode='markers';
+let alertsEnabled=true,alertVibrate=true,alertSound=false,lastAlertTime=0,alertCooldown=3000;
+let calibrationOffset=0,isCalibrated=false,calibrationDate=null;
+let mediaRecorder=null,audioChunks=[],soundSamples=[],recordingAudio=false;
+let dailyExposure={date:'',safe:0,moderate:0,loud:0,danger:0},exposureInterval=null;
+let isOnline=navigator.onLine,offlineQueue=[];
+const ALL_MISSIONS=[
+{id:'m1',i:'🎯',t:'First Hunt',d:'Record 1 sample',xp:50,tgt:1,type:'recs'},
+{id:'m2',i:'🎯',t:'Triple Threat',d:'Record 3 samples',xp:80,tgt:3,type:'recs'},
+{id:'m3',i:'🎯',t:'Five Alive',d:'Record 5 samples',xp:120,tgt:5,type:'recs'},
+{id:'m4',i:'🤫',t:'Quiet Zone',d:'Find a spot under 40 dB',xp:75,tgt:1,type:'quiet40'},
+{id:'m5',i:'🤫',t:'Peace Seeker',d:'Find a spot under 35 dB',xp:100,tgt:1,type:'quiet35'},
+{id:'m6',i:'🤫',t:'Silent Hunter',d:'Find 3 quiet spots (<45 dB)',xp:150,tgt:3,type:'quiet45'},
+{id:'m7',i:'📢',t:'Loud Finder',d:'Detect noise over 70 dB',xp:60,tgt:1,type:'loud70'},
+{id:'m8',i:'📢',t:'Noise Alert',d:'Detect noise over 80 dB',xp:80,tgt:1,type:'loud80'},
+{id:'m9',i:'📢',t:'Danger Zone',d:'Find 2 loud spots (>75 dB)',xp:100,tgt:2,type:'loud75'},
+{id:'m10',i:'🏠',t:'Indoor Explorer',d:'Record 2 indoor samples',xp:70,tgt:2,type:'tagIndoor'},
+{id:'m11',i:'🌳',t:'Outdoor Scout',d:'Record 2 outdoor samples',xp:70,tgt:2,type:'tagOutdoor'},
+{id:'m12',i:'🚗',t:'Traffic Watch',d:'Record traffic noise',xp:60,tgt:1,type:'tagTraffic'},
+{id:'m13',i:'💼',t:'Work Monitor',d:'Record at work location',xp:60,tgt:1,type:'tagWork'},
+{id:'m14',i:'🗺️',t:'Location Scout',d:'Record at 2 different places',xp:90,tgt:2,type:'locations'},
+{id:'m15',i:'🗺️',t:'Explorer',d:'Record at 3 different places',xp:130,tgt:3,type:'locations'},
+{id:'m16',i:'⏰',t:'Morning Check',d:'Record before 10 AM',xp:65,tgt:1,type:'morning'},
+{id:'m17',i:'🌙',t:'Night Owl',d:'Record after 8 PM',xp:65,tgt:1,type:'night'},
+{id:'m18',i:'☀️',t:'Afternoon Patrol',d:'Record between 12-5 PM',xp:65,tgt:1,type:'afternoon'},
+{id:'m19',i:'🔥',t:'Streak Starter',d:'Record 2 days in a row',xp:100,tgt:2,type:'streak'},
+{id:'m20',i:'🔥',t:'On Fire',d:'Maintain 3 day streak',xp:150,tgt:3,type:'streak'},
+{id:'m21',i:'📊',t:'Data Collector',d:'Record 10 total samples',xp:200,tgt:10,type:'totalRecs'},
+{id:'m22',i:'📊',t:'Researcher',d:'Record 25 total samples',xp:350,tgt:25,type:'totalRecs'},
+{id:'m23',i:'🎵',t:'Sound Detective',d:'Detect music or speech',xp:70,tgt:1,type:'soundMusic'},
+{id:'m24',i:'🐦',t:'Nature Listener',d:'Detect birds or nature',xp:70,tgt:1,type:'soundNature'},
+{id:'m25',i:'🔨',t:'Construction Spotter',d:'Detect construction noise',xp:80,tgt:1,type:'soundConstruction'},
+{id:'m26',i:'✈️',t:'Sky Watcher',d:'Detect aircraft noise',xp:90,tgt:1,type:'soundAircraft'},
+{id:'m27',i:'📝',t:'Note Taker',d:'Add notes to a recording',xp:50,tgt:1,type:'withNotes'},
+{id:'m28',i:'🏷️',t:'Tag Master',d:'Use tags on 3 recordings',xp:80,tgt:3,type:'withTags'},
+{id:'m29',i:'⚡',t:'Quick Scout',d:'Record 3 samples in one session',xp:100,tgt:3,type:'sessionRecs'},
+{id:'m30',i:'🌍',t:'Community Helper',d:'Add a friend',xp:75,tgt:1,type:'friends'}
+];
+const LEVEL_RANKS=[
+{min:1,max:2,name:'Rookie',icon:'🔰'},
+{min:3,max:4,name:'Scout',icon:'🎯'},
+{min:5,max:6,name:'Hunter',icon:'🏹'},
+{min:7,max:9,name:'Tracker',icon:'🔍'},
+{min:10,max:14,name:'Expert',icon:'⭐'},
+{min:15,max:19,name:'Pro',icon:'💪'},
+{min:20,max:29,name:'Master',icon:'🏆'},
+{min:30,max:39,name:'Champion',icon:'👑'},
+{min:40,max:49,name:'Legend',icon:'🔥'},
+{min:50,max:999,name:'Mythic',icon:'💎'}
+];
+const HUNT_RANKS=[
+{min:0,max:9,name:'Beginner',icon:'🌱'},
+{min:10,max:24,name:'Explorer',icon:'🧭'},
+{min:25,max:49,name:'Adventurer',icon:'🗺️'},
+{min:50,max:99,name:'Veteran',icon:'🎖️'},
+{min:100,max:199,name:'Elite',icon:'💫'},
+{min:200,max:999,name:'Legendary',icon:'🌟'}
+];
+const HEALTH_TIPS={
+general:[
+{icon:'🎧',title:'Use the 60/60 Rule',text:'Listen to music at 60% volume for no more than 60 minutes at a time to protect your hearing.'},
+{icon:'🔇',title:'Give Your Ears a Break',text:'After exposure to loud sounds, spend time in quiet environments to let your ears recover.'},
+{icon:'👂',title:'Know the Warning Signs',text:'Ringing in ears (tinnitus), muffled hearing, or difficulty understanding speech are signs of hearing damage.'},
+{icon:'🏥',title:'Get Regular Checkups',text:'Have your hearing tested annually, especially if you\'re frequently exposed to loud environments.'},
+{icon:'🎯',title:'Distance Matters',text:'Moving twice as far from a sound source reduces its intensity by 6 dB. Step back from speakers!'},
+{icon:'⏰',title:'Time Limits Matter',text:'At 85 dB, safe exposure is 8 hours. At 100 dB, it\'s only 15 minutes. Louder = shorter safe time.'}
+],
+safe:[
+{icon:'✅',title:'Great Job!',text:'Your noise exposure is at safe levels. Keep maintaining these good habits for long-term hearing health.'},
+{icon:'🌿',title:'Enjoy the Quiet',text:'Quiet environments (under 50 dB) are ideal for hearing recovery and overall well-being.'},
+{icon:'😴',title:'Sleep Quality',text:'Ambient noise under 40 dB is recommended for quality sleep. Your environment supports good rest.'}
+],
+moderate:[
+{icon:'⚠️',title:'Moderate Exposure Detected',text:'You\'ve been exposed to moderate noise levels (60-75 dB). This is generally safe but take breaks.'},
+{icon:'🎧',title:'Consider Ear Protection',text:'If you\'ll be in this environment for extended periods, consider using earplugs or noise-canceling headphones.'},
+{icon:'📍',title:'Choose Quieter Spots',text:'When possible, position yourself away from direct noise sources like speakers or machinery.'}
+],
+high:[
+{icon:'🚨',title:'High Noise Alert!',text:'You\'ve been exposed to loud noise (75-85 dB). Limit your time in this environment.'},
+{icon:'🛡️',title:'Protect Your Hearing',text:'Use earplugs or earmuffs when exposed to sounds above 75 dB for extended periods.'},
+{icon:'⏱️',title:'Take Regular Breaks',text:'Every 30 minutes of loud noise exposure, take a 5-minute break in a quieter area.'}
+],
+danger:[
+{icon:'🔴',title:'DANGER: Hearing Damage Risk!',text:'Exposure to 85+ dB can cause permanent hearing damage. Immediate protection required!'},
+{icon:'🏃',title:'Reduce Exposure Now',text:'Leave the loud environment or use hearing protection immediately. Every minute counts.'},
+{icon:'📉',title:'Damage is Cumulative',text:'Hearing damage builds up over time and is irreversible. Protect your ears now for lifelong hearing.'}
+],
+facts:[
+{icon:'📊',text:'<strong>1.1 billion</strong> young people are at risk of hearing loss due to unsafe listening practices.'},
+{icon:'🔊',text:'<strong>85 dB</strong> is the threshold where hearing damage can begin with prolonged exposure.'},
+{icon:'⏰',text:'At <strong>100 dB</strong>, damage can occur in just <strong>15 minutes</strong>.'},
+{icon:'🎵',text:'Personal audio devices at max volume can reach <strong>105-110 dB</strong>.'},
+{icon:'🚗',text:'Traffic noise typically ranges from <strong>70-85 dB</strong>, enough to cause fatigue.'},
+{icon:'💔',text:'Once hearing is damaged, it <strong>cannot be restored</strong>. Prevention is key.'},
+{icon:'👶',text:'Children\'s ears are more sensitive to noise damage than adults.'},
+{icon:'🏭',text:'Occupational noise exposure causes <strong>22%</strong> of hearing loss cases worldwide.'}
+]
+};
+function getLevelRank(l){return LEVEL_RANKS.find(r=>l>=r.min&&l<=r.max)||LEVEL_RANKS[0];}
+function getHuntRank(h){return HUNT_RANKS.find(r=>h>=r.min&&h<=r.max)||HUNT_RANKS[0];}
+function updateHealthTips(){
+const el=document.getElementById('healthTips');
+if(!el)return;
+let tips=[];
+let category='safe';
+const avgDb=recs.length?Math.round(recs.reduce((s,r)=>s+r.db,0)/recs.length):0;
+const recentRecs=recs.filter(r=>r.ts>Date.now()-24*60*60*1000);
+const recentAvg=recentRecs.length?Math.round(recentRecs.reduce((s,r)=>s+r.db,0)/recentRecs.length):0;
+const recentMax=recentRecs.length?Math.max(...recentRecs.map(r=>r.db)):0;
+const loudCount=recentRecs.filter(r=>r.db>=75).length;
+if(recentMax>=85||loudCount>=3){category='danger';}
+else if(recentMax>=75||recentAvg>=70){category='high';}
+else if(recentAvg>=60){category='moderate';}
+else{category='safe';}
+const categoryTips=HEALTH_TIPS[category]||HEALTH_TIPS.safe;
+const shuffledCat=[...categoryTips].sort(()=>Math.random()-0.5);
+tips.push(shuffledCat[0]);
+const generalTips=[...HEALTH_TIPS.general].sort(()=>Math.random()-0.5);
+tips.push(generalTips[0]);
+const randomFact=HEALTH_TIPS.facts[Math.floor(Math.random()*HEALTH_TIPS.facts.length)];
+let html=tips.map(tip=>{
+const tipClass=category==='danger'?'danger':category==='high'?'warning':'good';
+return'<div class="health-tip '+tipClass+'"><div class="health-tip-header"><span class="health-tip-icon">'+tip.icon+'</span><span class="health-tip-title">'+tip.title+'</span></div><div class="health-tip-text">'+tip.text+'</div></div>';
+}).join('');
+html+='<div class="health-tip-fact"><span class="health-tip-fact-icon">'+randomFact.icon+'</span><div class="health-tip-fact-text">'+randomFact.text+'</div></div>';
+el.innerHTML=html;
+}
+let inReqs=[],outReqs=[],reqUnsubs=[];
+let canRotation=false,canMultiMic=false,canAR=false,videoStream=null,arVideo=null,lastSound={i:'🔇',n:'Silence'};
+function toggleRec(){if(recording)stopRec();else startRec()}
+const LANGS=[{c:'en',f:'🇬🇧',n:'English'},{c:'es',f:'🇪🇸',n:'Español'},{c:'fr',f:'🇫🇷',n:'Français'},{c:'de',f:'🇩🇪',n:'Deutsch'},{c:'ar',f:'🇸🇦',n:'العربية'},{c:'zh',f:'🇨🇳',n:'中文'}];
+function gc(){return Math.random().toString(36).substr(2,6).toUpperCase()}function gi(){return Date.now().toString(36)+Math.random().toString(36).substr(2,6)}function dn(d){return['N','NE','E','SE','S','SW','W','NW'][Math.round(((d%360)+360)%360/45)%8]}function dc(d){return d<50?'#10b981':d<70?'#eab308':d<85?'#f97316':'#ef4444'}function t(k){return(T[lang]||T.en)[k]||k}function toast(i,txt){document.getElementById('toastI').textContent=i;document.getElementById('toastT').textContent=txt;document.getElementById('toast').classList.add('show');setTimeout(()=>document.getElementById('toast').classList.remove('show'),2500)}
+function applyLang(){document.body.classList.toggle('rtl',lang==='ar');document.querySelectorAll('[data-t]').forEach(el=>{const k=el.getAttribute('data-t');if(T[lang]&&T[lang][k])el.textContent=T[lang][k]});document.querySelectorAll('[data-p]').forEach(el=>{const k=el.getAttribute('data-p');if(T[lang]&&T[lang][k])el.placeholder=T[lang][k]});buildTags();buildMethods();buildAchs();updateMis()}
+function init(){load();loadSamples();loadExposure();checkCapabilities();buildUI();applyLang();updateUI();setTimeout(initMap,1000);getLoc();updateCom();startComLive();startExposureTracking();initOfflineMode();
+window.addEventListener('deviceorientation',e=>{
+const alpha=e.alpha||0;
+const beta=e.beta||0;
+const gamma=e.gamma||0;
+if(e.webkitCompassHeading!==undefined){devDir=e.webkitCompassHeading;}
+else if(alpha!==null){devDir=(360-alpha)%360;}
+},true);
+window.addEventListener('deviceorientationabsolute',e=>{
+if(e.alpha!==null)devDir=(360-e.alpha)%360;
+},true);
+document.getElementById('rptD').textContent=new Date().toLocaleDateString()}
+function buildUI(){document.getElementById('freqB').innerHTML=Array(16).fill(0).map(()=>'<div class="freq-b" style="height:4px"></div>').join('');document.getElementById('hm').innerHTML=Array(24).fill(0).map(()=>'<div class="hm-c"></div>').join('');var sAvEl=document.getElementById('sAv');if(sAvEl)sAvEl.innerHTML=AVS.map(a=>'<div class="av-o'+(a==='🎯'?' sel':'')+'" onclick="selAv(this,\'s\')">'+a+'</div>').join('');document.getElementById('eAv').innerHTML=AVS.map(a=>'<div class="av-o" onclick="selAv(this,\'e\')">'+a+'</div>').join('');document.getElementById('langG').innerHTML=LANGS.map(l=>'<button class="lang-b'+(l.c===lang?' on':'')+'" onclick="setLang(\''+l.c+'\')">'+l.f+' '+l.n+'</button>').join('');document.getElementById('alertT').classList.toggle('on',alertsEnabled);document.getElementById('vibT').classList.toggle('on',alertVibrate);buildTags();buildMethods();buildAchs();updateMis();updateFr();updateLB();updateHealthTips();updateSoundLib();updateExposureUI();initCharts()}
+function buildTags(){const tags=[{id:'indoor',i:'🏠'},{id:'outdoor',i:'🌳'},{id:'work',i:'💼'},{id:'traffic',i:'🚗'}];var el=document.getElementById('tagsR');if(el)el.innerHTML=tags.map(tg=>'<div class="tag" data-t="'+tg.id+'" onclick="togTag(this)">'+tg.i+' '+t(tg.id)+'</div>').join('')}
+function checkCapabilities(){canRotation=!!(window.DeviceOrientationEvent);canMultiMic=!!(navigator.mediaDevices&&navigator.mediaDevices.enumerateDevices);canAR=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);if(canMultiMic){navigator.mediaDevices.enumerateDevices().then(devices=>{const mics=devices.filter(d=>d.kind==='audioinput');canMultiMic=mics.length>=1;buildMethods()}).catch(()=>{canMultiMic=false;buildMethods()})}if(canAR){navigator.mediaDevices.getUserMedia({video:true}).then(s=>{s.getTracks().forEach(t=>t.stop());canAR=true;buildMethods()}).catch(()=>{canAR=false;buildMethods()})}}
+function buildMethods(){const ms=[{id:1,k:'rotation',i:'🔄',av:canRotation,desc:'rotationDesc'},{id:2,k:'multiMic',i:'🎤',av:canMultiMic,desc:'multiMicDesc'},{id:3,k:'ar',i:'📹',av:canAR,desc:'arDesc'}];document.getElementById('methR').innerHTML=ms.map(m=>'<div class="meth'+(m.av?' av':'')+(m.id===meth?' on':'')+'" onclick="setMeth('+m.id+','+m.av+')"><div class="meth-i">'+m.i+'</div><div class="meth-n">'+t(m.k)+'</div><div style="font-size:8px;color:'+(m.av?'var(--a)':'var(--r)')+'">'+( m.av?'✓':'✗')+'</div></div>').join('')}
+function buildAchs(){const as=[{id:'a1',i:'🎤',k:'firstHunt'},{id:'a2',i:'📊',k:'tenHunts'},{id:'a3',i:'🤫',k:'quietZone'},{id:'a4',i:'📢',k:'loudHunter'},{id:'a5',i:'🔥',k:'dayStreak'},{id:'a6',i:'👑',k:'levelTen'}];const html=as.map(a=>'<div class="ach'+(ach[a.id]?' ok':'')+'" id="'+a.id+'"><div class="ach-i">'+a.i+'</div><div class="ach-n">'+t(a.k)+'</div></div>').join('');document.getElementById('achRow').innerHTML=html;const ar2=document.getElementById('achRow2');if(ar2)ar2.innerHTML=html;}
+function selAv(el,type){document.querySelectorAll('#'+(type==='s'?'sAv':'eAv')+' .av-o').forEach(o=>o.classList.remove('sel'));el.classList.add('sel')}
+
+function openEdit(){if(!user)return;document.getElementById('eName').value=user.name;document.getElementById('eUser').value=user.username;document.querySelectorAll('#eAv .av-o').forEach(o=>o.classList.toggle('sel',o.textContent===user.avatar));document.getElementById('editM').classList.add('show')}
+function closeEdit(){document.getElementById('editM').classList.remove('show')}
+function saveProf(){const n=document.getElementById('eName').value.trim(),u=document.getElementById('eUser').value.trim().toLowerCase().replace(/[^a-z0-9_]/g,''),av=document.querySelector('#eAv .av-o.sel');if(!n||!u||u.length<3)return toast('❌','Invalid');user.name=n;user.username=u;if(av)user.avatar=av.textContent;save();closeEdit();updateUI();toast('✅',t('save')+'!')}
+function openLang(){document.getElementById('langM').classList.add('show')}
+function closeLang(){document.getElementById('langM').classList.remove('show')}
+function setLang(c){lang=c;document.querySelectorAll('.lang-b').forEach(b=>b.classList.toggle('on',b.textContent.includes(LANGS.find(l=>l.c===c).n)));save();applyLang();updateUI()}
+function openFriend(){if(!user)return toast('❌','Login first');document.getElementById('myCode').textContent=user.code;updateFrM();updateReqsUI();document.getElementById('friendM').classList.add('show')}
+function closeFriend(){document.getElementById('friendM').classList.remove('show')}
+function copyCode(){if(!user)return;navigator.clipboard.writeText(user.code).then(()=>toast('📋','Copied!')).catch(()=>toast('📋',user.code))}
+
+// === FRIEND REQUEST SYSTEM ===
+async function sendRequest(){
+const c=document.getElementById('friendIn').value.trim().toUpperCase();
+if(!c||c.length<4)return toast('❌','Invalid code');
+if(user&&c===user.code)return toast('❌','That is your code!');
+if(friends.some(f=>f.code===c))return toast('❌','Already friends');
+if(outReqs.some(r=>r.toCode===c))return toast('❌','Already requested');
+try{
+const codeDoc=await fireDb.collection('codes').doc(c).get();
+if(!codeDoc.exists){toast('❌','Code not found');return}
+const targetUid=codeDoc.data().uid;
+// Check if they sent us a request - auto accept
+const reverse=inReqs.find(r=>r.fromUid===targetUid);
+if(reverse){await acceptReq(reverse.id);document.getElementById('friendIn').value='';return}
+// Check existing request
+const exist=await fireDb.collection('friendRequests').where('fromUid','==',user.uid).where('toUid','==',targetUid).where('status','==','pending').get();
+if(!exist.empty){toast('❌','Already requested');return}
+// Get target info
+const targetDoc=await fireDb.collection('users').doc(targetUid).get();
+if(!targetDoc.exists){toast('❌','User not found');return}
+const td=targetDoc.data();
+// Create request
+await fireDb.collection('friendRequests').add({
+fromUid:user.uid,fromName:user.name,fromUsername:user.username,fromAvatar:user.avatar,fromCode:user.code,fromLevel:lvl,
+toUid:targetUid,toName:td.name,toUsername:td.username,toAvatar:td.avatar,toCode:c,
+status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()
+});
+document.getElementById('friendIn').value='';
+toast('✅','Request sent!');
+}catch(e){console.error(e);toast('❌','Error')}}
+
+async function acceptReq(id){
+try{
+const doc=await fireDb.collection('friendRequests').doc(id).get();
+if(!doc.exists)return;
+const r=doc.data();
+await fireDb.collection('friendRequests').doc(id).update({status:'accepted'});
+// Add to both friends lists
+await fireDb.collection('users').doc(user.uid).update({friends:firebase.firestore.FieldValue.arrayUnion(r.fromUid)});
+await fireDb.collection('users').doc(r.fromUid).update({friends:firebase.firestore.FieldValue.arrayUnion(user.uid)});
+// Add locally
+friends.push({uid:r.fromUid,name:r.fromName,username:r.fromUsername,code:r.fromCode,avatar:r.fromAvatar,level:r.fromLevel||1,hunts:0,online:true});
+save();updateFr();updateFrM();updateReqsUI();updateLB();
+toast('🎉','Friend added!');
+}catch(e){console.error(e);toast('❌','Error')}}
+
+async function declineReq(id){
+try{await fireDb.collection('friendRequests').doc(id).update({status:'declined'});toast('👋','Declined');}catch(e){}}
+
+function setupReqListeners(){
+if(!user||!user.uid||!fireDb)return;
+reqUnsubs.forEach(u=>u());reqUnsubs=[];
+// Incoming requests (TO me)
+const u1=fireDb.collection('friendRequests').where('toUid','==',user.uid).where('status','==','pending').onSnapshot(snap=>{
+inReqs=snap.docs.map(d=>({id:d.id,...d.data()}));updateReqsUI();updateNotifDot();});
+reqUnsubs.push(u1);
+// Outgoing requests (FROM me)
+const u2=fireDb.collection('friendRequests').where('fromUid','==',user.uid).where('status','==','pending').onSnapshot(snap=>{
+outReqs=snap.docs.map(d=>({id:d.id,...d.data()}));updateReqsUI();});
+reqUnsubs.push(u2);
+}
+
+function updateNotifDot(){
+const dot=document.getElementById('reqDot');
+if(dot)dot.classList.toggle('show',inReqs.length>0);
+}
+
+function updateReqsUI(){
+const inEl=document.getElementById('inReqs');
+const outEl=document.getElementById('outReqs');
+document.getElementById('inCnt').textContent=inReqs.length;
+document.getElementById('outCnt').textContent=outReqs.length;
+// Incoming
+if(!inReqs.length){inEl.innerHTML='<div class="empty" style="padding:10px;font-size:11px">No incoming requests</div>';}
+else{inEl.innerHTML=inReqs.map(r=>'<div class="req-card"><div class="req-head"><div class="req-av">'+r.fromAvatar+'</div><div class="req-info"><div class="req-name">'+r.fromName+'</div><div class="req-meta">@'+r.fromUsername+' • Lvl '+(r.fromLevel||1)+'</div></div></div><div class="req-btns"><button class="btn btn-o" onclick="declineReq(\''+r.id+'\')">Decline</button><button class="btn btn-a" onclick="acceptReq(\''+r.id+'\')">Accept</button></div></div>').join('');}
+// Outgoing
+if(!outReqs.length){outEl.innerHTML='<div class="empty" style="padding:10px;font-size:11px">No pending requests</div>';}
+else{outEl.innerHTML=outReqs.map(r=>'<div class="fr-card"><div class="fr-card-av">'+r.toAvatar+'</div><div class="fr-card-in"><div class="fr-card-n">'+r.toName+'</div><div class="fr-card-s">@'+r.toUsername+'</div></div><div class="pend-badge"><div class="pend-dot"></div>Pending</div></div>').join('');}
+}
+// === END FRIEND REQUEST SYSTEM ===
+function rmFriend(c){friends=friends.filter(f=>f.code!==c);save();updateFr();updateFrM();updateCom();updateLB();toast('👋','Removed')}
+function updateFr(){let h='<div class="fr"><div class="fr-add" onclick="openFriend()">➕</div><div class="fr-n">'+t('add')+'</div></div>';if(user)h+='<div class="fr"><div class="fr-av on">'+user.avatar+'</div><div class="fr-n">You</div></div>';friends.forEach(f=>h+='<div class="fr"><div class="fr-av'+(f.online?' on':'')+'">'+f.avatar+'</div><div class="fr-n">'+f.name.split('_')[0]+'</div></div>');document.getElementById('frRow').innerHTML=h}
+function updateFrM(){const el=document.getElementById('frListM');document.getElementById('frCnt').textContent=friends.length;if(!friends.length){el.innerHTML='<div class="empty">'+t('noFriends')+'</div>';return}el.innerHTML=friends.map(f=>'<div class="fr-card"><div class="fr-card-av">'+f.avatar+'</div><div class="fr-card-in"><div class="fr-card-n">'+f.name+'</div><div class="fr-card-s">Lvl '+f.level+' • '+f.hunts+' '+t('hunts')+'</div></div><button class="fr-rm" onclick="rmFriend(\''+f.code+'\')">✕</button></div>').join('')}
+async function updateCom(){if(!fireDb)return;try{const usersSnap=await fireDb.collection('users').get();const totalUsers=usersSnap.size;let totalRecs=0;usersSnap.forEach(doc=>{const data=doc.data();totalRecs+=(data.hunts||0)});const statsDoc=await fireDb.collection('stats').doc('global').get();let countries=1;if(statsDoc.exists){countries=statsDoc.data().countries||1}document.getElementById('comU').textContent=totalUsers.toLocaleString();document.getElementById('comR').textContent=totalRecs.toLocaleString();document.getElementById('comC').textContent=countries}catch(e){}}
+function startComLive(){updateCom();setInterval(updateCom,60000)}
+async function updateLB(){
+let friendsList=[];
+if(user)friendsList.push({uid:user.uid,name:user.name,avatar:user.avatar,hunts:user.hunts||recs.length,xp:xp,level:lvl,score:xp+(lvl*100),you:true});
+if(friends.length&&fireDb){try{for(const f of friends){const uid=f.uid||f;const doc=await fireDb.collection('users').doc(uid).get();if(doc.exists){const d=doc.data();friendsList.push({uid:uid,name:d.name,avatar:d.avatar,hunts:d.hunts||0,xp:d.xp||0,level:d.level||1,score:(d.xp||0)+((d.level||1)*100),you:false})}}}catch(e){console.log('Friends LB error:',e)}}
+friendsList.sort((a,b)=>b.score-a.score);
+const flEl=document.getElementById('lbFriends');if(flEl)flEl.innerHTML=friendsList.length?friendsList.slice(0,10).map((u,i)=>'<div class="lb"><div class="lb-r '+(i===0?'g':i===1?'s':i===2?'b':'')+'">'+(i+1)+'</div><span style="font-size:18px">'+u.avatar+'</span><div class="lb-in"><div class="lb-n">'+u.name+(u.you?' (You)':'')+'</div><div class="lb-st">'+u.hunts+' '+t('hunts')+' • Lvl '+u.level+'</div></div><div class="lb-sc">'+u.score.toLocaleString()+' XP</div></div>').join(''):'<div class="empty">Add friends to compete!</div>';
+if(fireDb){try{const snap=await fireDb.collection('users').orderBy('xp','desc').limit(20).get();let globalList=[];snap.forEach(doc=>{const d=doc.data();globalList.push({uid:doc.id,name:d.name,avatar:d.avatar,hunts:d.hunts||0,xp:d.xp||0,level:d.level||1,score:(d.xp||0)+((d.level||1)*100),you:user&&doc.id===user.uid})});globalList.sort((a,b)=>b.score-a.score);const glEl=document.getElementById('lbGlobal');if(glEl)glEl.innerHTML=globalList.length?globalList.slice(0,10).map((u,i)=>'<div class="lb"><div class="lb-r '+(i===0?'g':i===1?'s':i===2?'b':'')+'">'+(i+1)+'</div><span style="font-size:18px">'+u.avatar+'</span><div class="lb-in"><div class="lb-n">'+u.name+(u.you?' (You)':'')+'</div><div class="lb-st">'+u.hunts+' '+t('hunts')+' • Lvl '+u.level+'</div></div><div class="lb-sc">'+u.score.toLocaleString()+' XP</div></div>').join(''):'<div class="empty">No users yet</div>'}catch(e){console.log('Global LB error:',e)}}}
+function getTodayStr(){return new Date().toISOString().split('T')[0]}
+function getDailyMissions(){
+const today=getTodayStr();
+if(dailyMis.date!==today){dailyMis.date=today;dailyMis.progress={};dailyMis.completed={};
+const seed=parseInt(today.replace(/-/g,''));
+const shuffled=[...ALL_MISSIONS].sort((a,b)=>((seed*a.id.length*7)%100)-((seed*b.id.length*7)%100));
+dailyMis.ids=shuffled.slice(0,3).map(m=>m.id);save();}
+return ALL_MISSIONS.filter(m=>dailyMis.ids.includes(m.id));}
+function calcMissionProgress(m){
+const todayRecs=recs.filter(r=>{const d=new Date(r.ts);return d.toISOString().split('T')[0]===getTodayStr()});
+switch(m.type){
+case 'recs':return todayRecs.length;
+case 'quiet40':return todayRecs.filter(r=>r.db<40).length;
+case 'quiet35':return todayRecs.filter(r=>r.db<35).length;
+case 'quiet45':return todayRecs.filter(r=>r.db<45).length;
+case 'loud70':return todayRecs.filter(r=>r.db>70).length;
+case 'loud75':return todayRecs.filter(r=>r.db>75).length;
+case 'loud80':return todayRecs.filter(r=>r.db>80).length;
+case 'tagIndoor':return todayRecs.filter(r=>r.tags&&r.tags.includes('indoor')).length;
+case 'tagOutdoor':return todayRecs.filter(r=>r.tags&&r.tags.includes('outdoor')).length;
+case 'tagTraffic':return todayRecs.filter(r=>r.tags&&r.tags.includes('traffic')).length;
+case 'tagWork':return todayRecs.filter(r=>r.tags&&r.tags.includes('work')).length;
+case 'locations':return new Set(todayRecs.map(r=>r.loc)).size;
+case 'morning':return todayRecs.filter(r=>r.hour<10).length;
+case 'night':return todayRecs.filter(r=>r.hour>=20).length;
+case 'afternoon':return todayRecs.filter(r=>r.hour>=12&&r.hour<17).length;
+case 'streak':return streak;
+case 'totalRecs':return recs.length;
+case 'soundMusic':return todayRecs.filter(r=>r.sound==='Music'||r.sound==='Speech').length;
+case 'soundNature':return todayRecs.filter(r=>r.sound==='Birds'||r.sound==='Nature').length;
+case 'soundConstruction':return todayRecs.filter(r=>r.sound==='Construction').length;
+case 'soundAircraft':return todayRecs.filter(r=>r.sound==='Aircraft').length;
+case 'withNotes':return todayRecs.filter(r=>r.notes&&r.notes.length>0).length;
+case 'withTags':return todayRecs.filter(r=>r.tags&&r.tags.length>0).length;
+case 'sessionRecs':return todayRecs.length;
+case 'friends':return friends.length>0?1:0;
+default:return 0;}}
+function checkMissionComplete(m){
+const prog=calcMissionProgress(m);
+if(prog>=m.tgt&&!dailyMis.completed[m.id]){dailyMis.completed[m.id]=1;addXP(m.xp);save();toast('🎉','Mission complete! +'+m.xp+' XP');}}
+function updateMis(){
+const missions=getDailyMissions();
+const el=document.getElementById('misA');if(!el)return;
+el.innerHTML=missions.map(m=>{
+const prog=Math.min(calcMissionProgress(m),m.tgt);
+const done=dailyMis.completed[m.id]||prog>=m.tgt;
+const pct=Math.min(100,(prog/m.tgt)*100);
+if(prog>=m.tgt&&!dailyMis.completed[m.id]){setTimeout(()=>checkMissionComplete(m),100);}
+return'<div class="mis'+(done?' done':'')+'"><div class="mis-i">'+m.i+'</div><div class="mis-c"><div class="mis-t">'+m.t+'</div><div class="mis-d">'+m.d+' ('+prog+'/'+m.tgt+')</div><div class="mis-bar"><div class="mis-fill" style="width:'+pct+'%"></div></div></div><div class="mis-b">'+(done?'✅':'+'+m.xp+' XP')+'</div></div>'}).join('');}
+function initMap(){try{if(typeof L==='undefined'){setTimeout(initMap,500);return}map=L.map('map',{zoomControl:false,attributionControl:false}).setView([31.95,35.93],2);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);L.control.zoom({position:'bottomright'}).addTo(map);mapOK=true;addRecsToMap()}catch(e){setTimeout(initMap,1000)}}
+function addRecsToMap(){if(!map||!mapOK)return;markers.forEach(m=>map.removeLayer(m));markers=[];if(heatLayer){map.removeLayer(heatLayer);heatLayer=null;}
+if(mapViewMode==='markers'){
+recs.forEach(r=>{if(r.lat&&r.lng){const m=L.circleMarker([r.lat,r.lng],{radius:8,fillColor:dc(r.db),color:'#fff',weight:2,fillOpacity:0.8}).addTo(map);m.bindPopup('<b>'+r.loc+'</b><br>'+r.db+' dB<br>'+r.sound);markers.push(m)}});
+}else{
+const heatData=[];
+recs.forEach(r=>{if(r.lat&&r.lng){const intensity=Math.min(1,(r.db-30)/70);heatData.push([r.lat,r.lng,intensity]);}});
+if(heatData.length>0&&typeof L.heatLayer!=='undefined'){
+heatLayer=L.heatLayer(heatData,{radius:25,blur:15,maxZoom:17,max:1.0,gradient:{0.0:'#10b981',0.25:'#84cc16',0.5:'#eab308',0.75:'#f97316',1.0:'#ef4444'}}).addTo(map);
+}}
+if(lat&&lng&&map){map.setView([lat,lng],12)}else if(recs.length&&recs[0].lat&&recs[0].lng){map.setView([recs[0].lat,recs[0].lng],12)}}
+function toggleMapView(mode){
+mapViewMode=mode;
+document.getElementById('togMarkers').classList.toggle('on',mode==='markers');
+document.getElementById('togHeatmap').classList.toggle('on',mode==='heatmap');
+document.getElementById('mapLegend').style.display=mode==='heatmap'?'block':'none';
+addRecsToMap();
+}
+function toggleLB(mode){
+document.getElementById('togLbFriends').classList.toggle('on',mode==='friends');
+document.getElementById('togLbGlobal').classList.toggle('on',mode==='global');
+document.getElementById('lbFriends').style.display=mode==='friends'?'block':'none';
+document.getElementById('lbGlobal').style.display=mode==='global'?'block':'none';
+}
+function switchHomeTab(tab){
+document.getElementById('htOverview').classList.toggle('on',tab==='overview');
+document.getElementById('htHealth').classList.toggle('on',tab==='health');
+document.getElementById('htActivity').classList.toggle('on',tab==='activity');
+document.getElementById('hcOverview').style.display=tab==='overview'?'block':'none';
+document.getElementById('hcHealth').style.display=tab==='health'?'block':'none';
+document.getElementById('hcActivity').style.display=tab==='activity'?'block':'none';
+}
+function getLoc(){if(!navigator.geolocation)return;toast('📍','...');navigator.geolocation.getCurrentPosition(p=>{lat=p.coords.latitude;lng=p.coords.longitude;if(map&&mapOK){map.setView([lat,lng],14);L.marker([lat,lng]).addTo(map).bindPopup('📍 You')}fetch('https://nominatim.openstreetmap.org/reverse?lat='+lat+'&lon='+lng+'&format=json').then(r=>r.json()).then(d=>{if(d.address){document.getElementById('locIn').value=d.address.suburb||d.address.city||'Unknown';toast('✅','OK')}}).catch(()=>{})},()=>toast('❌','Denied'),{enableHighAccuracy:true})}
+function togTag(el){el.classList.toggle('on');const tg=el.dataset.t;if(el.classList.contains('on'))selTags.push(tg);else selTags=selTags.filter(x=>x!==tg)}
+function setMeth(id,av){if(!av){const reasons={1:'Device orientation not supported',2:'Microphone not available',3:'Camera not available'};toast('❌',reasons[id]||'Not available');return}meth=id;buildMethods();const msgs={1:'🔄 Rotate phone to find noise direction',2:'🎤 Using microphone for sound detection',3:'📹 Point camera at sound source'};toast('✅',msgs[id])}
+function setMode(m){mode=m;document.getElementById('modeN').classList.toggle('on',m==='n');document.getElementById('modeC').classList.toggle('on',m==='c')}
+function classifySound(data,db){
+if(db<25)return{i:'🔇',n:'Silence',c:'silence'};
+const len=data.length;
+const sampleRate=44100;
+const binHz=sampleRate/1024;
+
+// Calculate frequency bands (more precise ranges)
+const subBass=avgRange(data,0,Math.floor(60/binHz));           // 0-60Hz
+const bass=avgRange(data,Math.floor(60/binHz),Math.floor(250/binHz));      // 60-250Hz
+const lowMid=avgRange(data,Math.floor(250/binHz),Math.floor(500/binHz));   // 250-500Hz
+const mid=avgRange(data,Math.floor(500/binHz),Math.floor(2000/binHz));     // 500-2000Hz
+const highMid=avgRange(data,Math.floor(2000/binHz),Math.floor(4000/binHz));// 2000-4000Hz
+const high=avgRange(data,Math.floor(4000/binHz),Math.floor(8000/binHz));   // 4000-8000Hz
+const veryHigh=avgRange(data,Math.floor(8000/binHz),len);      // 8000Hz+
+
+const total=subBass+bass+lowMid+mid+highMid+high+veryHigh+0.01;
+const subBassR=subBass/total,bassR=bass/total,lowMidR=lowMid/total;
+const midR=mid/total,highMidR=highMid/total,highR=high/total,veryHighR=veryHigh/total;
+
+// Spectral features
+let spectralCentroid=0,totalAmp=0;
+for(let i=0;i<len;i++){spectralCentroid+=i*data[i];totalAmp+=data[i];}
+spectralCentroid=totalAmp>0?spectralCentroid/totalAmp:0;
+const centroidHz=(spectralCentroid*binHz);
+
+// Zero crossing rate (temporal variation)
+let zcr=0;
+for(let i=1;i<len;i++){if((data[i]>128)!==(data[i-1]>128))zcr++;}
+zcr=zcr/len;
+
+// Spectral flatness (tonal vs noisy)
+let geoMean=0,ariMean=0;
+for(let i=0;i<len;i++){geoMean+=Math.log(data[i]+1);ariMean+=data[i];}
+geoMean=Math.exp(geoMean/len);ariMean=ariMean/len;
+const flatness=ariMean>0?geoMean/ariMean:0;
+
+// Spectral rolloff (brightness)
+let cumSum=0,rolloff=0;
+const rolloffThresh=totalAmp*0.85;
+for(let i=0;i<len;i++){cumSum+=data[i];if(cumSum>=rolloffThresh){rolloff=i;break;}}
+const rolloffHz=rolloff*binHz;
+
+// Peak detection
+const peaks=findPeaks(data);
+const peakCount=peaks.length;
+const dominantPeak=peaks.length>0?peaks[0].freq*binHz:0;
+
+// Harmonic detection
+const hasHarmonics=detectHarmonics(data,binHz);
+
+// Classification with multiple features
+// Traffic/Vehicles: Strong sub-bass and bass, low centroid, moderate flatness
+if(db>=70&&(subBassR+bassR)>0.5&&centroidHz<800&&flatness>0.3){
+return{i:'🚗',n:'Traffic',c:'traffic'};}
+
+// Construction: Very loud, strong bass, high variance, irregular peaks
+if(db>=75&&bassR>0.35&&flatness>0.4&&peakCount<5){
+return{i:'🔨',n:'Construction',c:'construction'};}
+
+// Aircraft: Loud, dominant low frequencies, very low centroid, steady
+if(db>=70&&(subBassR+bassR)>0.55&&centroidHz<600&&flatness>0.35){
+return{i:'✈️',n:'Aircraft',c:'aircraft'};}
+
+// Speech: Mid-range dominant (300-3400Hz), moderate centroid, harmonics present
+if(db>40&&db<80&&midR>0.3&&highMidR>0.15&&centroidHz>500&&centroidHz<3000&&hasHarmonics){
+return{i:'🗣️',n:'Speech',c:'speech'};}
+
+// Music: Wide spectrum, clear harmonics, moderate-high centroid
+if(db>45&&hasHarmonics&&peakCount>=3&&(midR+highMidR)>0.35&&flatness<0.5){
+return{i:'🎵',n:'Music',c:'music'};}
+
+// Birds: High frequency dominant (2000-8000Hz), high centroid, short bursts
+if(db>35&&db<75&&(highMidR+highR)>0.4&&centroidHz>2500&&zcr>0.1){
+return{i:'🐦',n:'Birds',c:'birds'};}
+
+// Wind: Low frequency, very high flatness (noise-like), steady
+if(db>30&&db<60&&(subBassR+bassR)>0.45&&flatness>0.6&&zcr<0.08){
+return{i:'💨',n:'Wind',c:'wind'};}
+
+// Rain: Broadband noise, very high flatness, moderate levels
+if(db>35&&db<70&&flatness>0.55&&(highR+veryHighR)>0.25){
+return{i:'🌧️',n:'Rain',c:'rain'};}
+
+// Nature/Ambient: Balanced spectrum, low-moderate level, moderate flatness
+if(db<55&&flatness>0.4&&flatness<0.65&&centroidHz>800&&centroidHz<3000){
+return{i:'🌿',n:'Nature',c:'nature'};}
+
+// Machinery/HVAC: Steady low-mid hum, very consistent, harmonics
+if(db>40&&db<75&&(bassR+lowMidR)>0.45&&flatness<0.4&&hasHarmonics){
+return{i:'⚙️',n:'Machinery',c:'machinery'};}
+
+// Siren/Alarm: Very high and varying pitch, strong mid-high
+if(db>70&&(midR+highMidR)>0.5&&centroidHz>1500){
+return{i:'🚨',n:'Siren',c:'siren'};}
+
+// Dog barking: Mid frequency bursts, moderate-loud
+if(db>50&&db<85&&midR>0.35&&zcr>0.08&&peakCount>=2&&peakCount<=6){
+return{i:'🐕',n:'Dog',c:'dog'};}
+
+// General vehicle (quieter than traffic)
+if(db>55&&db<75&&(subBassR+bassR)>0.45&&centroidHz<1000){
+return{i:'🚙',n:'Vehicle',c:'vehicle'};}
+
+// General noise (loud, flat spectrum)
+if(db>65&&flatness>0.45){
+return{i:'📢',n:'Noise',c:'noise'};}
+
+// Quiet ambient
+if(db<45){
+return{i:'🌿',n:'Ambient',c:'ambient'};}
+
+// Default
+return{i:'🔊',n:'Sound',c:'sound'};
+}
+
+function avgRange(data,start,end){
+start=Math.max(0,Math.floor(start));
+end=Math.min(data.length,Math.floor(end));
+if(end<=start)return 0;
+let sum=0;
+for(let i=start;i<end;i++)sum+=data[i];
+return sum/(end-start);
+}
+
+function findPeaks(data){
+const peaks=[];
+const threshold=Math.max(...data)*0.3;
+for(let i=2;i<data.length-2;i++){
+if(data[i]>threshold&&data[i]>data[i-1]&&data[i]>data[i+1]&&data[i]>data[i-2]&&data[i]>data[i+2]){
+peaks.push({freq:i,amp:data[i]});
+}}
+peaks.sort((a,b)=>b.amp-a.amp);
+return peaks.slice(0,10);
+}
+
+function detectHarmonics(data,binHz){
+const peaks=findPeaks(data);
+if(peaks.length<2)return false;
+const fundamental=peaks[0].freq;
+if(fundamental<3)return false;
+let harmonicCount=0;
+for(let h=2;h<=5;h++){
+const expectedBin=fundamental*h;
+const tolerance=Math.max(2,Math.floor(expectedBin*0.1));
+for(const p of peaks){
+if(Math.abs(p.freq-expectedBin)<=tolerance){harmonicCount++;break;}
+}}
+return harmonicCount>=1;
+}
+async function checkMicPermission(){try{const result=await navigator.permissions.query({name:'microphone'});return result.state}catch(e){return 'unknown'}}
+async function startRec(){try{const perm=await checkMicPermission();if(perm==='denied'){toast('❌','Mic blocked in settings');return}
+stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1,sampleRate:44100}});
+if(meth===3&&canAR){try{videoStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+const compass=document.querySelector('.comp');if(compass){arVideo=document.createElement('video');arVideo.srcObject=videoStream;arVideo.setAttribute('playsinline','');
+arVideo.style.cssText='position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;border-radius:50%;';arVideo.play();compass.style.overflow='hidden';compass.insertBefore(arVideo,compass.firstChild)}}catch(e){console.log('Camera error:',e)}}
+recording=true;pDb=0;pDir=0;document.getElementById('startB').classList.add('rec');document.getElementById('startI').textContent='⏹️';document.getElementById('startT').textContent=t('stop');
+if(document.getElementById('recAudioChk').checked){try{audioChunks=[];mediaRecorder=new MediaRecorder(stream);mediaRecorder.ondataavailable=e=>{if(e.data.size>0)audioChunks.push(e.data);};mediaRecorder.start();recordingAudio=true;}catch(e){console.log('MediaRecorder error:',e);recordingAudio=false;}}
+ctx=new(window.AudioContext||window.webkitAudioContext)();an=ctx.createAnalyser();an.fftSize=2048;an.smoothingTimeConstant=0.7;an.minDecibels=-90;an.maxDecibels=-10;
+ctx.createMediaStreamSource(stream).connect(an);const data=new Uint8Array(an.frequencyBinCount),timeData=new Uint8Array(an.fftSize),bars=document.querySelectorAll('.freq-b');
+if(meth===1&&typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
+try{const perm=await DeviceOrientationEvent.requestPermission();
+if(perm!=='granted'){toast('⚠️','Rotation permission denied');}}catch(e){console.log('Orientation permission error:',e);}}
+const methMsgs={1:'🔄 Slowly rotate 360° to find loudest direction',2:'🎤 Analyzing frequency spectrum...',3:'📹 Point camera at sound source'};toast('🎤',methMsgs[meth]);
+let sndHistory=[],dbHistory=[],bestSound={i:'🔇',n:'Silence',c:'silence',count:0};
+const loop=()=>{if(!recording)return;
+an.getByteFrequencyData(data);an.getByteTimeDomainData(timeData);
+let rms=0;for(let i=0;i<timeData.length;i++){const s=(timeData[i]-128)/128;rms+=s*s;}
+rms=Math.sqrt(rms/timeData.length);
+const dbRaw=20*Math.log10(Math.max(rms,0.0001));
+db=Math.round(Math.min(120,Math.max(20,dbRaw+100+calibrationOffset)));
+dbHistory.push(db);if(dbHistory.length>15)dbHistory.shift();
+const avgDb=Math.round(dbHistory.reduce((a,b)=>a+b,0)/dbHistory.length);
+const snd=classifySound(Array.from(data),avgDb);
+sndHistory.push(snd.c);if(sndHistory.length>20)sndHistory.shift();
+const sndCounts={};sndHistory.forEach(s=>{sndCounts[s]=(sndCounts[s]||0)+1;});
+let maxCount=0,dominantSnd=snd.c;
+for(const[s,c]of Object.entries(sndCounts)){if(c>maxCount){maxCount=c;dominantSnd=s;}}
+if(dominantSnd!==snd.c&&maxCount>5){
+const sndMap={'silence':{i:'🔇',n:'Silence'},'traffic':{i:'🚗',n:'Traffic'},'construction':{i:'🔨',n:'Construction'},'aircraft':{i:'✈️',n:'Aircraft'},
+'speech':{i:'🗣️',n:'Speech'},'music':{i:'🎵',n:'Music'},'birds':{i:'🐦',n:'Birds'},'wind':{i:'💨',n:'Wind'},'rain':{i:'🌧️',n:'Rain'},
+'nature':{i:'🌿',n:'Nature'},'machinery':{i:'⚙️',n:'Machinery'},'siren':{i:'🚨',n:'Siren'},'dog':{i:'🐕',n:'Dog'},'vehicle':{i:'🚙',n:'Vehicle'},
+'noise':{i:'📢',n:'Noise'},'ambient':{i:'🌿',n:'Ambient'},'sound':{i:'🔊',n:'Sound'}};
+const mapped=sndMap[dominantSnd]||snd;lastSound={i:mapped.i,n:mapped.n,c:dominantSnd};}else{lastSound=snd;}
+document.getElementById('sndC').innerHTML='<span>'+lastSound.i+'</span><span>'+lastSound.n+'</span>';
+const step=Math.floor(data.length/bars.length);bars.forEach((b,i)=>b.style.height=Math.max(3,(data[i*step]/255)*28)+'px');
+if(meth===1){
+const compass=Math.round(devDir)||0;
+dir=compass;
+if(db>pDb+3){pDb=db;pDir=compass;}}
+else if(meth===2){let maxE=0,maxDir=0;const sectors=8;const binPerSector=Math.floor(data.length/sectors);
+for(let s=0;s<sectors;s++){let e=0;for(let b=0;b<binPerSector;b++)e+=data[s*binPerSector+b];
+if(e>maxE){maxE=e;maxDir=s*45;}}dir=maxDir;if(db>pDb){pDb=db;pDir=dir;}}
+else if(meth===3){dir=Math.round(devDir)||dir;if(db>pDb){pDb=db;pDir=dir;}}
+document.getElementById('dbV').textContent=db;document.getElementById('arrow').style.transform='rotate('+dir+'deg)';
+checkNoiseAlert(db);
+const tag=document.getElementById('dbT');tag.textContent=db<50?t('safe'):db<70?t('moderate'):db<85?t('loud'):t('danger');
+tag.className='db-tag '+(db<50?'safe':db<70?'mod':db<85?'loud':'danger');requestAnimationFrame(loop);};loop();
+if(mode==='n')setTimeout(()=>{if(recording)stopRec()},15000);}catch(e){console.log('Mic error:',e);toast('❌','Mic access denied');recording=false;
+document.getElementById('startB').classList.remove('rec');document.getElementById('startI').textContent='▶️';document.getElementById('startT').textContent=t('start');}}
+function stopRec(){if(stream){stream.getTracks().forEach(tr=>tr.stop());stream=null}if(videoStream){videoStream.getTracks().forEach(tr=>tr.stop());videoStream=null}if(arVideo){arVideo.remove();arVideo=null}if(ctx){ctx.close();ctx=null}recording=false;stopExposureTracking();document.getElementById('startB').classList.remove('rec');document.getElementById('startI').textContent='▶️';document.getElementById('startT').textContent=t('start');const fDb=pDb||db,fDir=Math.round(pDir),loc=document.getElementById('locIn').value||'Unknown',notes=document.getElementById('notesIn').value,now=new Date();const snd=lastSound;const rec={id:Date.now(),date:now.toLocaleDateString(),time:now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),ts:now.getTime(),hour:now.getHours(),loc,db:fDb,dir:fDir,dirN:dn(fDir),tags:selTags.slice(),notes,sound:snd.n,soundIcon:snd.i,lat,lng,method:meth};recs.unshift(rec);saveRecOffline(rec);
+if(recordingAudio&&mediaRecorder&&mediaRecorder.state!=='inactive'){
+mediaRecorder.onstop=()=>{const blob=new Blob(audioChunks,{type:'audio/webm'});saveSoundSample(rec,blob);audioChunks=[];};
+mediaRecorder.stop();recordingAudio=false;};if(map&&mapOK&&lat&&lng){const m=L.circleMarker([lat,lng],{radius:10,fillColor:dc(fDb),color:'#fff',weight:2,fillOpacity:0.9}).addTo(map);m.bindPopup('<b>'+loc+'</b><br>'+fDb+' dB • '+snd.i+' '+snd.n);markers.push(m)}streak++;addXP(30);if(fDb>maxDb)maxDb=fDb;if(fDb>=85)hp=Math.max(0,hp-2);if(!mis.m1.d){mis.m1.p=1;mis.m1.d=1;ach.a1=1;addXP(50)}if(!mis.m2.d){mis.m2.p++;if(mis.m2.p>=3){mis.m2.d=1;addXP(100)}}if(!mis.m3.d&&fDb<45){mis.m3.p=1;mis.m3.d=1;ach.a3=1;addXP(75)}if(recs.length>=10)ach.a2=1;if(fDb>85)ach.a4=1;if(streak>=7)ach.a5=1;if(lvl>=10)ach.a6=1;updateUI();updateCom();save();saveToCloud();toast('✅',fDb+' dB • '+snd.i+' '+snd.n);lastSound={i:'🔇',n:'Silence'};setTimeout(()=>{document.getElementById('dbV').textContent='0';document.getElementById('dbT').textContent=t('safe');document.getElementById('dbT').className='db-tag safe';document.getElementById('sndC').innerHTML='<span>🔇</span><span>'+t('noSound')+'</span>';document.querySelectorAll('.freq-b').forEach(b=>b.style.height='4px');document.querySelectorAll('.tag').forEach(tg=>tg.classList.remove('on'));document.getElementById('notesIn').value='';selTags=[]},2000)}
+function addXP(a){xp+=a;const need=lvl*100;if(xp>=need){lvl++;xp-=need;toast('🎉','Level '+lvl+'!');if(lvl>=10)ach.a6=1}updateUI()}
+function goTab(n){document.querySelectorAll('.tab').forEach(tb=>tb.classList.remove('on'));document.getElementById(n+'T').classList.add('on');document.querySelectorAll('.nav-btn').forEach((b,i)=>b.classList.toggle('on',['home','hunt','ana','map','prof'][i]===n));if(n==='ana'){updateCharts();updateHM()}if(n==='map'){updateLocL();updateCom();updateLB();addRecsToMap();setTimeout(()=>{if(map&&mapOK)map.invalidateSize()},200)}if(n==='prof')updateAct()}
+function initCharts(){const opt={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'#e2e8f0'},ticks:{font:{size:9}}},y:{grid:{color:'#e2e8f0'},ticks:{font:{size:9}}}}};if(charts.c1){charts.c1.destroy();charts.c1=null}if(charts.c2){charts.c2.destroy();charts.c2=null}const c1=document.getElementById('ch1');if(c1)charts.c1=new Chart(c1,{type:'line',data:{labels:[],datasets:[{data:[],borderColor:'#10b981',backgroundColor:'rgba(16,185,129,0.1)',fill:true,tension:0.4}]},options:{...opt,scales:{...opt.scales,y:{...opt.scales.y,max:120}}}});const c2=document.getElementById('ch2');if(c2)charts.c2=new Chart(c2,{type:'bar',data:{labels:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],datasets:[{data:[0,0,0,0,0,0,0],backgroundColor:'#10b981',borderRadius:4}]},options:opt});updateCharts()}
+function updateCharts(){if(!recs.length)return;const last=recs.slice(0,10).reverse();if(charts.c1){charts.c1.data.labels=last.map((_,i)=>'#'+(i+1));charts.c1.data.datasets[0].data=last.map(r=>r.db);charts.c1.update()}if(charts.c2){const cnt=[0,0,0,0,0,0,0];recs.forEach(r=>cnt[new Date(r.ts).getDay()]++);charts.c2.data.datasets[0].data=cnt;charts.c2.update()}const avg=Math.round(recs.reduce((s,r)=>s+r.db,0)/recs.length);document.getElementById('insT').textContent=avg>80?t('highExp'):avg>60?t('modExp'):t('lowExp')}
+function updateHM(){const cells=document.querySelectorAll('.hm-c'),hd=Array(24).fill(0),hc=Array(24).fill(0);recs.forEach(r=>{if(r.hour!==undefined){hd[r.hour]+=r.db;hc[r.hour]++}});cells.forEach((c,i)=>{c.className='hm-c';if(hc[i]>0){const a=hd[i]/hc[i];c.classList.add(a<40?'l1':a<55?'l2':a<70?'l3':a<85?'l4':'l5')}})}
+function updateLocL(){const el=document.getElementById('locL');if(!recs.length){el.innerHTML='<div class="empty">'+t('noLocs')+'</div>';return}const g={};recs.forEach(r=>{if(!g[r.loc])g[r.loc]={c:0,t:0,lat:r.lat,lng:r.lng};g[r.loc].c++;g[r.loc].t+=r.db});el.innerHTML=Object.entries(g).slice(0,5).map(([l,d])=>'<div class="loc" onclick="goLoc('+d.lat+','+d.lng+')"><div class="loc-i">📍</div><div class="loc-in"><div class="loc-n">'+l+'</div><div class="loc-m">'+d.c+' '+t('recordings')+'</div></div><div class="loc-db">'+Math.round(d.t/d.c)+' dB</div></div>').join('')}
+function goLoc(lt,ln){if(map&&mapOK&&lt&&ln)map.setView([lt,ln],16)}
+function updateAct(){const el=document.getElementById('actL');if(!recs.length){el.innerHTML='<div class="empty">'+t('noActivity')+'</div>';return}el.innerHTML=recs.slice(0,10).map(r=>'<div class="rec"><div class="rec-top"><div><div class="rec-loc">'+r.loc+'</div><div class="rec-time">'+r.date+' • '+r.time+'</div></div><div class="rec-db" style="background:'+dc(r.db)+'">'+r.db+' dB</div></div><div class="rec-bot"><span class="rec-dir">🧭 '+r.dirN+' • '+(r.soundIcon||'🔊')+' '+r.sound+'</span><button class="rec-del" onclick="delRec('+r.id+')">🗑️</button></div></div>').join('')}
+function delRec(id){if(!confirm('Delete?'))return;recs=recs.filter(r=>r.id!==id);updateUI();updateAct();updateLocL();updateCom();save();toast('✅','Deleted')}
+function updateUI(){if(user){document.getElementById('pAv').textContent=user.avatar;document.getElementById('pN').textContent=user.name;document.getElementById('pU').textContent='@'+user.username;document.getElementById('myCode').textContent=user.code}document.getElementById('hp').textContent=hp;document.getElementById('hpF').style.width=hp+'%';document.getElementById('hpS').textContent=hp>=80?t('excellent'):hp>=50?t('good'):t('atRisk');document.getElementById('hp2').textContent=hp;document.getElementById('hpF2').style.width=hp+'%';document.getElementById('hpS2').textContent=hp>=80?t('excellent'):hp>=50?t('good'):t('atRisk');document.getElementById('sH').textContent=recs.length;document.getElementById('sSt').textContent=streak;const avg=recs.length?Math.round(recs.reduce((s,r)=>s+r.db,0)/recs.length):0;document.getElementById('sAv2').textContent=avg;document.getElementById('sMx').textContent=maxDb;document.getElementById('pLv').textContent=lvl;document.getElementById('pXP').textContent=xp;document.getElementById('pH').textContent=recs.length;document.getElementById('pHP').textContent=hp;const wk=recs.filter(r=>r.ts>Date.now()-7*24*60*60*1000);document.getElementById('rptH').textContent=wk.length;document.getElementById('rptA').textContent=wk.length?Math.round(wk.reduce((s,r)=>s+r.db,0)/wk.length):0;document.getElementById('rptT').textContent=Math.round(wk.length*15/60)+'m';buildAchs();updateMis();updateHealthTips();const lr=getLevelRank(lvl);const hr=getHuntRank(recs.length);const nextLr=LEVEL_RANKS.find(r=>r.min>lvl);const nextHr=HUNT_RANKS.find(r=>r.min>recs.length);document.getElementById('pB1').textContent=hr.icon+' '+hr.name;document.getElementById('pB2').textContent=lr.icon+' '+lr.name;document.getElementById('pB1P').textContent=nextHr?recs.length+'/'+nextHr.min+' hunts':'Max Rank!';document.getElementById('pB2P').textContent=nextLr?'Lvl '+lvl+'/'+nextLr.min:'Max Rank!';updateXPBar()}
+function updateXPBar(){const need=lvl*100;const pct=Math.min(100,Math.round((xp/need)*100));document.getElementById('xpLvl').textContent=lvl;document.getElementById('xpNextLvl').textContent=lvl+1;document.getElementById('xpCur').textContent=xp;document.getElementById('xpNeed').textContent=need;document.getElementById('xpFill').style.width=pct+'%'}
+function checkNoiseAlert(currentDb){
+if(!alertsEnabled||!recording)return;
+const now=Date.now();
+if(now-lastAlertTime<alertCooldown)return;
+const alert=document.getElementById('noiseAlert');
+const flash=document.getElementById('screenFlash');
+if(currentDb>=85){
+lastAlertTime=now;
+alert.className='noise-alert danger';
+alert.querySelector('.alert-icon').textContent='🚨';
+alert.querySelector('.alert-text').textContent='DANGER! Hearing Damage Risk!';
+document.getElementById('alertDb').textContent=currentDb+' dB';
+flash.className='screen-flash danger';
+if(alertVibrate&&navigator.vibrate)navigator.vibrate([200,100,200,100,200]);
+setTimeout(()=>{flash.className='screen-flash';},500);
+setTimeout(()=>{if(alert.classList.contains('danger'))alert.className='noise-alert';},5000);
+}else if(currentDb>=70){
+lastAlertTime=now;
+alert.className='noise-alert warning';
+alert.querySelector('.alert-icon').textContent='⚠️';
+alert.querySelector('.alert-text').textContent='Caution: High Noise Level';
+document.getElementById('alertDb').textContent=currentDb+' dB';
+flash.className='screen-flash warning';
+if(alertVibrate&&navigator.vibrate)navigator.vibrate(150);
+setTimeout(()=>{flash.className='screen-flash';},300);
+setTimeout(()=>{if(alert.classList.contains('warning'))alert.className='noise-alert';},3000);
+}}
+function dismissAlert(){document.getElementById('noiseAlert').className='noise-alert';}
+function toggleAlerts(){alertsEnabled=!alertsEnabled;document.getElementById('alertT').classList.toggle('on',alertsEnabled);save();toast(alertsEnabled?'🔔':'🔕',alertsEnabled?'Alerts enabled':'Alerts disabled');}
+function toggleVibrate(){alertVibrate=!alertVibrate;document.getElementById('vibT').classList.toggle('on',alertVibrate);save();toast(alertVibrate?'📳':'📴',alertVibrate?'Vibrate on':'Vibrate off');}
+function toggleDark(){dark=!dark;document.body.classList.toggle('dark',dark);document.getElementById('themeBtn').textContent=dark?'☀️':'🌙';document.getElementById('dkT').classList.toggle('on',dark);save()}
+function expCSV(){closeExport();if(!recs.length)return toast('❌','No data');try{const csv='Date,Time,Location,dB,Direction,Sound,Tags,Notes\n'+recs.map(r=>[r.date,r.time,'"'+r.loc+'"',r.db,r.dir,r.sound,(r.tags||[]).join(';'),'"'+(r.notes||'')+'"'].join(',')).join('\n');const blob=new Blob([csv],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ecosense-'+new Date().toISOString().split('T')[0]+'.csv';document.body.appendChild(a);a.click();document.body.removeChild(a);toast('📤','CSV Exported!')}catch(e){toast('❌','Error')}}
+function openSettings(){document.getElementById('settingsM').classList.add('show')}
+function closeSettings(){document.getElementById('settingsM').classList.remove('show')}
+function openExport(){document.getElementById('exportM').classList.add('show')}
+function closeExport(){document.getElementById('exportM').classList.remove('show')}
+let calibStream=null,calibCtx=null,calibAn=null,calibInterval=null,calibReadings=[];
+function openCalib(){
+document.getElementById('calibM').classList.add('show');
+document.getElementById('calibStep1').style.display='block';
+document.getElementById('calibStep2').style.display='none';
+document.getElementById('calibStep3').style.display='none';
+document.getElementById('calibStep4').style.display='none';
+document.getElementById('calibDb').textContent='--';
+document.getElementById('calibBar').style.width='0%';
+document.getElementById('calibStatus').textContent='Tap to start measuring...';
+document.getElementById('calibBtn2').textContent='Start Measurement';
+document.getElementById('calibBtn2').disabled=false;
+}
+function closeCalib(){
+document.getElementById('calibM').classList.remove('show');
+stopCalibMeasure();
+}
+function calibStep(step){
+document.getElementById('calibStep1').style.display=step===1?'block':'none';
+document.getElementById('calibStep2').style.display=step===2?'block':'none';
+document.getElementById('calibStep3').style.display=step===3?'block':'none';
+document.getElementById('calibStep4').style.display=step===4?'block':'none';
+}
+async function startCalibMeasure(){
+document.getElementById('calibBtn2').textContent='Measuring...';
+document.getElementById('calibBtn2').disabled=true;
+document.getElementById('calibStatus').textContent='Keep phone still...';
+calibReadings=[];
+try{
+calibStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+calibCtx=new(window.AudioContext||window.webkitAudioContext)();
+calibAn=calibCtx.createAnalyser();
+calibAn.fftSize=2048;
+calibCtx.createMediaStreamSource(calibStream).connect(calibAn);
+const timeData=new Uint8Array(calibAn.fftSize);
+let elapsed=0;
+const duration=5000;
+calibInterval=setInterval(()=>{
+elapsed+=100;
+const pct=(elapsed/duration)*100;
+document.getElementById('calibBar').style.width=pct+'%';
+calibAn.getByteTimeDomainData(timeData);
+let rms=0;
+for(let i=0;i<timeData.length;i++){const s=(timeData[i]-128)/128;rms+=s*s;}
+rms=Math.sqrt(rms/timeData.length);
+const dbRaw=20*Math.log10(Math.max(rms,0.0001));
+const dbVal=Math.round(Math.min(120,Math.max(20,dbRaw+100)));
+calibReadings.push(dbVal);
+document.getElementById('calibDb').textContent=dbVal;
+document.getElementById('calibStatus').textContent='Measuring... '+(Math.ceil((duration-elapsed)/1000))+'s left';
+if(elapsed>=duration){
+stopCalibMeasure();
+finishCalibMeasure();
+}
+},100);
+}catch(e){
+console.error('Calib error:',e);
+toast('❌','Microphone access denied');
+document.getElementById('calibBtn2').textContent='Start Measurement';
+document.getElementById('calibBtn2').disabled=false;
+}
+}
+function stopCalibMeasure(){
+if(calibInterval){clearInterval(calibInterval);calibInterval=null;}
+if(calibStream){calibStream.getTracks().forEach(t=>t.stop());calibStream=null;}
+if(calibCtx){calibCtx.close();calibCtx=null;}
+}
+function finishCalibMeasure(){
+const avg=Math.round(calibReadings.reduce((a,b)=>a+b,0)/calibReadings.length);
+document.getElementById('calibMeasured').textContent=avg+' dB';
+document.getElementById('calibRef').value=Math.min(35,avg);
+document.getElementById('calibStatus').textContent='Measurement complete!';
+calibStep(3);
+}
+function applyCalibration(){
+const measured=parseInt(document.getElementById('calibMeasured').textContent);
+const reference=parseInt(document.getElementById('calibRef').value)||30;
+calibrationOffset=reference-measured;
+isCalibrated=true;
+calibrationDate=new Date().toLocaleDateString();
+document.getElementById('calibOffsetResult').textContent=(calibrationOffset>=0?'+':'')+calibrationOffset+' dB';
+document.getElementById('calibDateResult').textContent=calibrationDate;
+document.getElementById('calibBadge').style.display='inline-flex';
+save();
+calibStep(4);
+toast('✅','Calibration applied!');
+}
+function getCalibrated(rawDb){
+return Math.round(Math.min(120,Math.max(20,rawDb+calibrationOffset)));
+}
+function saveSoundSample(rec,audioBlob){
+if(!audioBlob)return;
+const reader=new FileReader();
+reader.onloadend=()=>{
+const sample={
+id:rec.id,
+date:rec.date,
+time:rec.time,
+loc:rec.loc,
+db:rec.db,
+sound:rec.sound,
+soundIcon:rec.soundIcon,
+audioData:reader.result,
+duration:mode==='n'?15:30
+};
+soundSamples.unshift(sample);
+if(soundSamples.length>20)soundSamples.pop();
+saveSamples();
+updateSoundLib();
+};
+reader.readAsDataURL(audioBlob);
+}
+function saveSamples(){
+try{
+const toSave=soundSamples.slice(0,10).map(s=>({...s,audioData:s.audioData.substring(0,50000)}));
+localStorage.setItem('ecoSamples',JSON.stringify(toSave));
+}catch(e){console.log('Sample save error - storage full');}
+}
+function loadSamples(){
+try{
+const d=localStorage.getItem('ecoSamples');
+if(d)soundSamples=JSON.parse(d);
+}catch(e){soundSamples=[];}
+}
+function updateSoundLib(){
+const el=document.getElementById('soundLib');
+const countEl=document.getElementById('sampleCount');
+if(!el)return;
+if(countEl)countEl.textContent=soundSamples.length;
+if(!soundSamples.length){
+el.innerHTML='<div class="sample-empty">🎙️ No sound samples yet.<br>Enable "Save audio sample" when recording!</div>';
+return;
+}
+el.innerHTML=soundSamples.slice(0,10).map((s,i)=>{
+const bars=Array(12).fill(0).map(()=>Math.floor(Math.random()*16)+4);
+const waveform=bars.map(h=>'<div class="sample-wave-bar" style="height:'+h+'px"></div>').join('');
+return'<div class="sample-card"><div class="sample-icon">'+s.soundIcon+'</div><div class="sample-info"><div class="sample-name">'+s.sound+' - '+s.loc+'</div><div class="sample-meta">'+s.date+' '+s.time+' • '+s.duration+'s</div><div class="sample-waveform">'+waveform+'</div></div><span class="sample-db">'+s.db+' dB</span><button class="sample-play" id="playBtn'+i+'" onclick="playSample('+i+')">▶️</button><button class="sample-del" onclick="delSample('+i+')">🗑️</button></div>';
+}).join('');
+}
+let currentAudio=null,currentPlayingIdx=-1;
+function playSample(idx){
+const sample=soundSamples[idx];
+if(!sample||!sample.audioData)return toast('❌','No audio data');
+if(currentAudio){
+currentAudio.pause();
+currentAudio=null;
+if(currentPlayingIdx>=0){
+const oldBtn=document.getElementById('playBtn'+currentPlayingIdx);
+if(oldBtn){oldBtn.textContent='▶️';oldBtn.classList.remove('playing');}
+}
+if(currentPlayingIdx===idx){currentPlayingIdx=-1;return;}
+}
+try{
+currentAudio=new Audio(sample.audioData);
+currentPlayingIdx=idx;
+const btn=document.getElementById('playBtn'+idx);
+if(btn){btn.textContent='⏹️';btn.classList.add('playing');}
+currentAudio.onended=()=>{
+if(btn){btn.textContent='▶️';btn.classList.remove('playing');}
+currentAudio=null;currentPlayingIdx=-1;
+};
+currentAudio.onerror=()=>{toast('❌','Playback error');currentAudio=null;currentPlayingIdx=-1;};
+currentAudio.play();
+}catch(e){toast('❌','Cannot play');console.log(e);}
+}
+function delSample(idx){
+if(!confirm('Delete this sound sample?'))return;
+soundSamples.splice(idx,1);
+saveSamples();
+updateSoundLib();
+toast('✅','Sample deleted');
+}
+function getTodayDate(){return new Date().toISOString().split('T')[0];}
+function initDailyExposure(){
+const today=getTodayDate();
+if(dailyExposure.date!==today){
+dailyExposure={date:today,safe:0,moderate:0,loud:0,danger:0};
+saveExposure();
+}
+}
+function trackExposure(currentDb){
+if(!recording)return;
+initDailyExposure();
+if(currentDb<60)dailyExposure.safe++;
+else if(currentDb<75)dailyExposure.moderate++;
+else if(currentDb<85)dailyExposure.loud++;
+else dailyExposure.danger++;
+}
+function saveExposure(){
+try{localStorage.setItem('ecoExposure',JSON.stringify(dailyExposure));}catch(e){}
+}
+function loadExposure(){
+try{
+const d=localStorage.getItem('ecoExposure');
+if(d)dailyExposure=JSON.parse(d);
+initDailyExposure();
+}catch(e){initDailyExposure();}
+}
+function formatExpTime(seconds){
+if(seconds<60)return seconds+'s';
+if(seconds<3600)return Math.floor(seconds/60)+'m';
+return Math.floor(seconds/3600)+'h '+Math.floor((seconds%3600)/60)+'m';
+}
+function updateExposureUI(){
+initDailyExposure();
+const total=dailyExposure.safe+dailyExposure.moderate+dailyExposure.loud+dailyExposure.danger;
+const maxTime=Math.max(total,3600);
+document.getElementById('expDate').textContent=new Date().toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'});
+document.getElementById('expTotal').textContent=formatExpTime(total)+' total';
+document.getElementById('expTimeSafe').textContent=formatExpTime(dailyExposure.safe);
+document.getElementById('expTimeMod').textContent=formatExpTime(dailyExposure.moderate);
+document.getElementById('expTimeLoud').textContent=formatExpTime(dailyExposure.loud);
+document.getElementById('expTimeDanger').textContent=formatExpTime(dailyExposure.danger);
+document.getElementById('expBarSafe').style.width=Math.min(100,(dailyExposure.safe/maxTime)*100)+'%';
+document.getElementById('expBarMod').style.width=Math.min(100,(dailyExposure.moderate/maxTime)*100)+'%';
+document.getElementById('expBarLoud').style.width=Math.min(100,(dailyExposure.loud/maxTime)*100)+'%';
+document.getElementById('expBarDanger').style.width=Math.min(100,(dailyExposure.danger/maxTime)*100)+'%';
+const limit85=8*3600;
+const limit90=2*3600;
+const used85=dailyExposure.loud+dailyExposure.danger;
+const used90=dailyExposure.danger;
+document.getElementById('exp85Limit').textContent=formatExpTime(Math.max(0,limit85-used85))+' left';
+document.getElementById('exp90Limit').textContent=formatExpTime(Math.max(0,limit90-used90))+' left';
+const warning=document.getElementById('expWarning');
+if(used85>limit85||used90>limit90){
+warning.style.display='flex';
+warning.querySelector('.exp-warn-text').textContent=used90>limit90?'DANGER: 90+ dB limit exceeded! Hearing damage risk!':'Warning: You\'ve exceeded safe 85 dB exposure today!';
+}else if(used85>limit85*0.75||used90>limit90*0.75){
+warning.style.display='flex';
+warning.querySelector('.exp-warn-text').textContent='Approaching safe exposure limits. Take a break!';
+}else{
+warning.style.display='none';
+}
+}
+function startExposureTracking(){
+if(exposureInterval)return;
+exposureInterval=setInterval(()=>{
+if(recording&&db>0){
+trackExposure(db);
+if(Math.random()<0.1)updateExposureUI();
+}
+},1000);
+}
+function stopExposureTracking(){
+saveExposure();
+updateExposureUI();
+}
+function initOfflineMode(){
+isOnline=navigator.onLine;
+updateOnlineStatus();
+
+// Listen for browser online/offline events
+window.addEventListener('online',()=>{
+isOnline=true;
+updateOnlineStatus();
+closeOfflineModal();
+syncOfflineData();
+showOnlinePopup();
+});
+window.addEventListener('offline',()=>{
+isOnline=false;
+updateOnlineStatus();
+showOfflineModal();
+});
+
+// Periodic check for more reliable detection on Android
+setInterval(checkConnection,3000);
+
+loadOfflineQueue();
+if(isOnline&&offlineQueue.length>0){
+setTimeout(syncOfflineData,2000);
+}
+}
+
+// More reliable connection check
+function checkConnection(){
+var wasOnline=isOnline;
+if(!navigator.onLine){
+isOnline=false;
+if(wasOnline){updateOnlineStatus();showOfflineModal();}
+return;
+}
+// Try actual network request
+fetch('https://www.gstatic.com/generate_204',{method:'HEAD',mode:'no-cors',cache:'no-store'})
+.then(function(){
+isOnline=true;
+if(!wasOnline){updateOnlineStatus();closeOfflineModal();showOnlinePopup();}
+})
+.catch(function(){
+isOnline=false;
+if(wasOnline){updateOnlineStatus();showOfflineModal();}
+});
+}
+function showOfflineModal(){
+document.getElementById('offlineM').classList.add('show');
+}
+function closeOfflineModal(){
+document.getElementById('offlineM').classList.remove('show');
+}
+function showOnlinePopup(){
+const syncing=offlineQueue.length>0;
+toast('✅',syncing?'Back online! Syncing '+offlineQueue.length+' item(s)...':'Back online!');
+}
+function updateOnlineStatus(){
+const bar=document.getElementById('offlineBar');
+const dot=document.getElementById('onlineDot');
+const text=document.getElementById('onlineText');
+const queueEl=document.getElementById('offlineQueue');
+if(isOnline){
+bar.classList.remove('show');
+dot.classList.remove('offline');
+text.textContent=t('online');
+}else{
+dot.classList.add('offline');
+text.textContent=t('offline');
+queueEl.textContent=offlineQueue.length>0?offlineQueue.length+' '+t('pending'):'';
+bar.classList.add('show');
+setTimeout(()=>{bar.classList.remove('show');},4000);
+}
+}
+function addToOfflineQueue(type,data){
+offlineQueue.push({type,data,timestamp:Date.now()});
+saveOfflineQueue();
+updateOnlineStatus();
+}
+function saveOfflineQueue(){
+try{localStorage.setItem('ecoOfflineQueue',JSON.stringify(offlineQueue));}catch(e){}
+}
+function loadOfflineQueue(){
+try{
+const d=localStorage.getItem('ecoOfflineQueue');
+if(d)offlineQueue=JSON.parse(d);
+}catch(e){offlineQueue=[];}
+}
+async function syncOfflineData(){
+if(!isOnline||!offlineQueue.length||!user||!user.uid||!fireDb)return;
+const toSync=[...offlineQueue];
+offlineQueue=[];
+saveOfflineQueue();
+updateOnlineStatus();
+let synced=0;
+for(const item of toSync){
+try{
+if(item.type==='recording'){
+await fireDb.collection('users').doc(user.uid).collection('recordings').doc(item.data.id.toString()).set(item.data);
+synced++;
+}else if(item.type==='userUpdate'){
+await fireDb.collection('users').doc(user.uid).update(item.data);
+synced++;
+}
+}catch(e){
+console.log('Sync error:',e);
+offlineQueue.push(item);
+}
+}
+if(synced>0){
+toast('✅','Synced '+synced+' item'+(synced>1?'s':'')+'!');
+saveOfflineQueue();
+}
+updateOnlineStatus();
+}
+function saveRecOffline(rec){
+if(isOnline&&fireDb&&user&&user.uid){
+saveRecToCloud(rec);
+}else{
+addToOfflineQueue('recording',rec);
+toast('💾','Saved offline - will sync later');
+}
+}
+function expPDF(){
+closeExport();
+if(!recs.length)return toast('❌','No data to export');
+toast('📊','Generating PDF...');
+try{
+const{jsPDF}=window.jspdf;
+const doc=new jsPDF();
+const pageW=doc.internal.pageSize.getWidth();
+const green=[16,185,129];
+const dark=[15,23,42];
+const gray=[100,116,139];
+doc.setFillColor(...green);
+doc.rect(0,0,pageW,45,'F');
+doc.setTextColor(255,255,255);
+doc.setFontSize(24);
+doc.setFont('helvetica','bold');
+doc.text('Ecosense Pro',15,20);
+doc.setFontSize(12);
+doc.setFont('helvetica','normal');
+doc.text('Environmental Noise Analysis Report',15,30);
+doc.setFontSize(10);
+doc.text('Generated: '+new Date().toLocaleString(),15,40);
+doc.setTextColor(...dark);
+doc.setFontSize(14);
+doc.setFont('helvetica','bold');
+doc.text('User Profile',15,55);
+doc.setFontSize(11);
+doc.setFont('helvetica','normal');
+doc.setTextColor(...gray);
+const userName=user?user.name:'User';
+const lr=getLevelRank(lvl);
+const hr=getHuntRank(recs.length);
+doc.text('Name: '+userName,15,65);
+doc.text('Rank: '+lr.name+' ('+hr.name+')',15,72);
+doc.text('Total Recordings: '+recs.length,15,79);
+doc.text('Hearing Health: '+hp+'%',15,86);
+doc.setFillColor(248,250,252);
+doc.roundedRect(15,95,pageW-30,35,3,3,'F');
+doc.setTextColor(...dark);
+doc.setFontSize(10);
+doc.setFont('helvetica','bold');
+const avgDb=recs.length?Math.round(recs.reduce((s,r)=>s+r.db,0)/recs.length):0;
+const maxDbVal=recs.length?Math.max(...recs.map(r=>r.db)):0;
+const minDbVal=recs.length?Math.min(...recs.map(r=>r.db)):0;
+const loudCount=recs.filter(r=>r.db>=70).length;
+doc.text('Average',25,107);
+doc.text('Maximum',65,107);
+doc.text('Minimum',105,107);
+doc.text('Loud (>70)',145,107);
+doc.setFontSize(16);
+doc.setTextColor(...green);
+doc.text(avgDb+' dB',25,120);
+doc.setTextColor(239,68,68);
+doc.text(maxDbVal+' dB',65,120);
+doc.setTextColor(...green);
+doc.text(minDbVal+' dB',105,120);
+doc.setTextColor(249,115,22);
+doc.text(loudCount+'',152,120);
+doc.setTextColor(...dark);
+doc.setFontSize(14);
+doc.setFont('helvetica','bold');
+doc.text('Sound Distribution',15,145);
+const soundCounts={};
+recs.forEach(r=>{const s=r.sound||'Unknown';soundCounts[s]=(soundCounts[s]||0)+1;});
+const sortedSounds=Object.entries(soundCounts).sort((a,b)=>b[1]-a[1]).slice(0,6);
+doc.setFontSize(10);
+doc.setFont('helvetica','normal');
+let sy=155;
+sortedSounds.forEach(([sound,count])=>{
+const pct=Math.round((count/recs.length)*100);
+doc.setTextColor(...gray);
+doc.text(sound+': '+count+' ('+pct+'%)',20,sy);
+doc.setFillColor(...green);
+doc.rect(80,sy-3,pct*0.8,4,'F');
+sy+=8;});
+doc.setTextColor(...dark);
+doc.setFontSize(14);
+doc.setFont('helvetica','bold');
+doc.text('Top Locations',15,sy+10);
+const locCounts={};
+recs.forEach(r=>{const l=r.loc||'Unknown';if(!locCounts[l])locCounts[l]={count:0,total:0};locCounts[l].count++;locCounts[l].total+=r.db;});
+const sortedLocs=Object.entries(locCounts).sort((a,b)=>b[1].count-a[1].count).slice(0,5);
+doc.setFontSize(10);
+doc.setFont('helvetica','normal');
+let ly=sy+20;
+sortedLocs.forEach(([loc,data])=>{
+const avgL=Math.round(data.total/data.count);
+doc.setTextColor(...gray);
+doc.text(loc.substring(0,25),20,ly);
+doc.text(data.count+' recordings, Avg: '+avgL+' dB',100,ly);
+ly+=7;});
+doc.addPage();
+doc.setFillColor(...green);
+doc.rect(0,0,pageW,25,'F');
+doc.setTextColor(255,255,255);
+doc.setFontSize(16);
+doc.setFont('helvetica','bold');
+doc.text('Recent Recordings',15,17);
+doc.setFillColor(241,245,249);
+doc.rect(10,35,pageW-20,10,'F');
+doc.setTextColor(...dark);
+doc.setFontSize(9);
+doc.setFont('helvetica','bold');
+doc.text('Date',15,42);
+doc.text('Time',40,42);
+doc.text('Location',60,42);
+doc.text('dB',120,42);
+doc.text('Sound',140,42);
+doc.text('Direction',175,42);
+doc.setFont('helvetica','normal');
+doc.setTextColor(...gray);
+let ty=52;
+recs.slice(0,20).forEach((r,i)=>{
+if(ty>270){doc.addPage();ty=20;}
+if(i%2===0){doc.setFillColor(248,250,252);doc.rect(10,ty-5,pageW-20,8,'F');}
+doc.setTextColor(...gray);
+doc.text(r.date||'',15,ty);
+doc.text(r.time||'',40,ty);
+doc.text((r.loc||'').substring(0,25),60,ty);
+const dbColor=r.db>=85?[239,68,68]:r.db>=70?[249,115,22]:green;
+doc.setTextColor(...dbColor);
+doc.text(r.db+' dB',120,ty);
+doc.setTextColor(...gray);
+doc.text((r.sound||'').substring(0,15),140,ty);
+doc.text(r.dirN||'',175,ty);
+ty+=8;});
+doc.setTextColor(...gray);
+doc.setFontSize(8);
+doc.text('Generated by Ecosense Pro - Environmental Noise Detection App',pageW/2,285,{align:'center'});
+doc.save('ecosense-report-'+new Date().toISOString().split('T')[0]+'.pdf');
+toast('✅','PDF Report Downloaded!');
+}catch(e){console.error('PDF Error:',e);toast('❌','PDF generation failed');}}
+function clrAll(){var c1=confirm('Delete ALL local data?');if(!c1)return;var c2=confirm('This will reset your local stats. Your account will remain. Are you sure?');if(!c2)return;recs=[];xp=0;lvl=1;streak=0;maxDb=0;hp=100;ach={a1:0,a2:0,a3:0,a4:0,a5:0,a6:0};dailyMis={date:'',ids:[],progress:{},completed:{}};localStorage.clear();updateUI();saveToCloud();alert('Local data cleared!')}
+function save(){try{localStorage.setItem('ecoV8',JSON.stringify({user,lvl,xp,streak,hp,recs,maxDb,dark,lang,ach,dailyMis,friends,comInst,alertsEnabled,alertVibrate,calibrationOffset,isCalibrated,calibrationDate}))}catch(e){}}
+function load(){try{const d=localStorage.getItem('ecoV8');if(d){const p=JSON.parse(d);user=p.user;lvl=p.lvl||1;xp=p.xp||0;streak=p.streak||0;hp=p.hp||100;recs=p.recs||[];maxDb=p.maxDb||0;dark=p.dark||false;lang=p.lang||'en';ach=p.ach||{a1:0,a2:0,a3:0,a4:0,a5:0,a6:0};dailyMis=p.dailyMis||{date:'',ids:[],progress:{},completed:{}};friends=p.friends||[];comInst=p.comInst||Date.now();alertsEnabled=p.alertsEnabled!==false;alertVibrate=p.alertVibrate!==false;calibrationOffset=p.calibrationOffset||0;isCalibrated=p.isCalibrated||false;calibrationDate=p.calibrationDate||null;document.body.classList.toggle('dark',dark);document.getElementById('themeBtn').textContent=dark?'☀️':'🌙';document.getElementById('dkT').classList.toggle('on',dark);document.getElementById('alertT').classList.toggle('on',alertsEnabled);document.getElementById('vibT').classList.toggle('on',alertVibrate);if(isCalibrated)document.getElementById('calibBadge').style.display='inline-flex';}else{comInst=Date.now()}}catch(e){comInst=Date.now()}}
+document.addEventListener('DOMContentLoaded',init);
+</script>
+<script>
+if('serviceWorker' in navigator){
+window.addEventListener('load',()=>{
+navigator.serviceWorker.register('./sw.js')
+.then(reg=>{console.log('SW registered');
+reg.addEventListener('updatefound',()=>{
+const newWorker=reg.installing;
+newWorker.addEventListener('statechange',()=>{
+if(newWorker.state==='installed'&&navigator.serviceWorker.controller){
+toast('🔄','Update available! Refresh to update.');
+}
+});
+});
+})
+.catch(err=>console.log('SW error:',err));
+navigator.serviceWorker.addEventListener('message',event=>{
+if(event.data.type==='SYNC_REQUESTED'){syncOfflineData();}
+});
+});
+}
+</script>
+</body></html>
